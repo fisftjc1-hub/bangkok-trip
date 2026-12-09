@@ -51,6 +51,8 @@
   const liveHour=()=>{const text=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(clock());return Number(text.slice(0,2))+Number(text.slice(3))/60;};
   const todayDay=guide.days.find(day=>day.date===today);
   const dayColor=day=>itinerary.days.find(d=>d.id===day.id)?.color||'#125c53';
+  // Checklist items with `until` drop out after that date.
+  const todoItems=(guide.todo||[]).filter(item=>!item.until||today<=item.until);
 
   // ---- search index ----
   const index=[];
@@ -72,7 +74,8 @@
     const wrap=el('div','table-wrap'),t=el('table','plain'),head=el('tr');
     for(const cell of data.head)head.append(el('th','',cell));
     const thead=el('thead');thead.append(head);const body=el('tbody');
-    for(const row of data.rows){const tr=el('tr');for(const cell of row)tr.append(el('td','',cell));body.append(tr);}
+    // data-label lets small screens stack each row as "label: value" instead of scrolling sideways.
+    for(const row of data.rows){const tr=el('tr');row.forEach((cell,i)=>{const td=el('td','',cell);td.dataset.label=data.head[i]||'';tr.append(td);});body.append(tr);}
     t.append(thead,body);wrap.append(t);return wrap;
   }
   function body(card,into){
@@ -179,15 +182,19 @@
     if(!compact)rows.push(...(stay.facts||[]));
     else rows.push(...(stay.facts||[]).filter(f=>/入住|退房/.test(f[0])));
     if(rows.length)box.append(facts(rows));
-    if(stay.addressTh){const thai=el('div','thai');thai.lang='th';thai.append(el('small','','給司機看（泰文）'),document.createTextNode(stay.addressTh));box.append(thai);}
+    // Island stays are reached by boat: the van from the airport or Bangkok only goes as far as the pier.
+    const pier=stay.via?point(stay.via):null;
+    if(!compact&&stay.addressTh){const thai=el('div','thai');thai.lang='th';thai.append(el('small','',stay.island?'上島後給雙條車司機看（泰文）':'給司機看（泰文）'),document.createTextNode(stay.addressTh));box.append(thai);}
+    if(!compact&&pier)box.append(el('p','note','這是島上的地址。從機場或曼谷出發的包車只開到 Ban Phe 的碼頭，給包車司機看的是碼頭，不是這裡。'));
     if(!compact&&stay.notes?.length){const ul=el('ul');for(const note of stay.notes)ul.append(el('li','',note));box.append(ul);}
     if(!compact&&stay.warn)box.append(el('p','note',stay.warn));
     const row=el('div','actions');
-    row.append(link('導航到這裡 ↗',dirUrl(stay),'btn primary'));
-    if(stay.addressTh)row.append(driverButton(stayTarget(stay)));
-    row.append(link('Google 地圖 ↗',mapUrl(stay),'btn'));
+    row.append(link(stay.island?'島上導航 ↗':'導航到這裡 ↗',dirUrl(stay),'btn primary'));
+    if(pier?.thai)row.append(driverButton(placeTarget(pier),'給包車司機看：碼頭'));
+    if(stay.addressTh)row.append(driverButton(stayTarget(stay),stay.island?'給雙條車司機看':'給司機看'));
     if(compact)row.append(link('住宿詳情','#stay/'+stay.id,'btn'));
     else{
+      row.append(link('Google 地圖 ↗',mapUrl(stay),'btn'));
       row.append(shareButton('stay/'+stay.id,stay.name));
       if(stay.mapHome)row.append(mapButton('在地圖上看',map=>map.home(stay.mapHome)));
       else if(stay.mapPlace)row.append(mapButton('在地圖上看',map=>map.place(stay.mapPlace)));
@@ -236,8 +243,8 @@
   function icon(d){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=document.createElementNS(NS,'path');path.setAttribute('d',d);svg.append(path);return svg;}
   const dayIcons={
     d12:'M2 16c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M2 20c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0M12 3v2M5.6 5.6 7 7M18.4 5.6 17 7M8 11a4 4 0 0 1 8 0',
-    d13:'M12 2v3M9 9l3-4 3 4M7 14l5-5 5 5M5 20l1-6h12l1 6M3 20h18M11 20v-3h2v3',
-    d14:'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2',
+    d13:'M6 16V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10M6 12h12M5 16h14v2H5zM8 18v2M16 18v2M9 15h.01M15 15h.01',
+    d14:'M12 2v3M9 9l3-4 3 4M7 14l5-5 5 5M5 20l1-6h12l1 6M3 20h18M11 20v-3h2v3',
     d15:'M5 4h14l-7 8-7-8zM12 12v7M8 20h8M15 4l2-2',
     d16:'M21 3 3 10.5l6.5 2.5L12 20l3-5 6-12zM9.5 13 21 3'
   };
@@ -265,22 +272,24 @@
     const hero=el('div','hero');hero.insertAdjacentHTML('afterbegin',window.TripScene.html());
     const text=el('div','hero-text'),heading=el('h2');heading.setAttribute('aria-label',guide.trip.name);
     [...guide.trip.name].forEach((char,i)=>{const span=el('span','',char);span.setAttribute('aria-hidden','true');span.style.setProperty('--i',i);heading.append(span);});
-    const meta=el('div','hero-meta');
-    meta.append(el('span','',guide.trip.start.replaceAll('-','.')+' — '+shortDate(guide.trip.end).replace('/','.')),el('span','',guide.trip.people+' 人・'+(guide.days.length-1)+' 晚'),el('span','',guide.trip.route));
     const diff=dayNumber(guide.trip.start)-dayNumber(today),count=el('div','hero-count');
     if(diff>0)count.append(el('span','','距離出發'),el('strong','',String(diff)),el('span','','天'));
     else if(todayDay)count.append(el('span','','今天是'),el('strong','','Day '+(guide.days.indexOf(todayDay)+1)),el('span','',todayDay.title));
     else if(diff===0)count.append(el('span','','今晚出發'),el('strong','','22:30'),el('span','','桃園第一航廈'));
     else count.append(el('span','','旅程已結束，辛苦了'));
-    text.append(el('p','hero-kicker','TRIP NOTE'),heading,el('p','hero-latin','Bangkok — Koh Samet'),meta,count);
+    text.append(el('p','hero-kicker','BANGKOK TRIP'),heading,count);
     const time=el('div','hero-time'),range=el('input'),clockOut=el('output'),reset=el('button','','回到現在');
     range.type='range';range.min='0';range.max='1439';range.step='1';range.setAttribute('aria-label','拖曳調整曼谷的時間，看天色變化');reset.type='button';reset.hidden=true;
     time.append(el('label','','曼谷'),clockOut,range,reset);
-    hero.append(text,el('p','hero-hint','天空是即時算出來的・拖曳太陽看一整天'),time);view.append(hero);
+    hero.append(text,time);view.append(hero);
     skyControl(hero,range,clockOut,reset);
     if(guide.trip.flights?.length){const passes=el('div','passes');for(const flight of guide.trip.flights)passes.append(pass(flight));view.append(passes);}
 
-    const nowBox=el('article','card now');nowBox.id='home-now';view.append(nowBox);renderNow(nowBox);
+    const passes=view.querySelector('.passes');
+    const nowBox=el('article','card now');nowBox.id='home-now';renderNow(nowBox);
+    // "What to do next" goes before the tickets (it is hidden once the trip is over).
+    if(passes&&!nowBox.hidden)passes.before(nowBox);else view.append(nowBox);
+    const brief=briefing();if(brief)view.append(brief);
 
     view.append(el('h3','section-title','每日行程'));
     const days=el('div','grid five');
@@ -294,32 +303,65 @@
 
     view.append(el('h3','section-title','住宿'));
     const stays=el('div','grid two');
-    for(const stay of guide.stays)stays.append(stayCard(stay,true));
+    // Tonight's stay first while on the trip.
+    for(const stay of [...guide.stays].sort((a,b)=>(b.id===todayDay?.sleep)-(a.id===todayDay?.sleep)))stays.append(stayCard(stay,true));
     view.append(stays);
 
     view.append(el('h3','section-title','快速查詢'));
     const quick=el('div','quick');
-    for(const item of guide.quick){
+    for(const entry of guide.quick){
+      // "回住宿" follows the trip: tonight's stay, not always the Bangkok one.
+      const tonight=entry.tonight?stayById(todayDay?.sleep)||mainStay:null;
+      const item=tonight?{...entry,href:'#stay/'+tonight.id,text:tonight.short+' 地址與導航'}:entry;
       let node;
       if(item.action){node=el('button');node.type='button';node.addEventListener('click',()=>item.action==='sos'?openSos():openTools(item.action));}
       else node=link('',item.href);
-      const glyph=quickIcons[item.action||item.href];if(glyph)node.append(icon(glyph));
+      const glyph=quickIcons[tonight?'#stay/ratchada':item.action||item.href];if(glyph)node.append(icon(glyph));
       node.append(el('strong','',item.title),el('span','',item.text));quick.append(node);
     }
     view.append(quick);
 
-    if(guide.todo?.length){
-      view.append(el('h3','section-title','出發前待確認'));
+    if(todoItems.length&&diff>=0){
+      view.append(el('h3','section-title','出發前檢查'));
       const box=el('article','card');box.id='home-todo';
-      box.append(el('p','sub','勾選狀態只存在這支裝置，不會同步給其他人。'),checklist(guide.todo));
+      box.append(el('p','sub','每個人自己要準備的事。勾選狀態只存在這支裝置，不會同步給其他人。'),checklist(todoItems));
       view.append(box);
-      register({title:'出發前待確認',text:guide.todo.map(t=>t.text).join(' '),where:'總覽',hash:'home/todo'});
+      register({title:'出發前檢查',text:todoItems.map(t=>t.text).join(' '),where:'總覽',hash:'home/todo'});
     }
+  }
+  // The organiser's briefing: general items plus each day's alerts, in trip order.
+  function briefing(){
+    const data=guide.briefing;if(!data)return null;
+    const box=el('article','card brief');box.id='home-briefing';
+    box.append(el('p','kicker',data.source),el('h3','','行前通知重點'));
+    const items=[...data.head,...guide.days.filter(day=>day.alerts?.length).map(day=>({when:shortDate(day.date)+'（'+weekday(day.date)+'）',title:day.alertTitle,lines:day.alerts,href:'#plan/'+day.id})),...data.tail];
+    // One line per item; tap to read it. Keeps the overview short on a phone.
+    const list=el('div','brief-list'),rows=[];
+    for(const item of items){
+      const row=el('details','brief-item'),summary=el('summary'),inner=el('div','brief-body');
+      summary.append(el('span','brief-when',item.when),el('strong','',item.title),el('span','chev','⌄'));
+      for(const line of item.lines)inner.append(el('p','',line));
+      inner.append(link('相關頁面 →',item.href,'brief-more'));
+      row.open=Boolean(todayDay&&item.href==='#plan/'+todayDay.id);
+      row.append(summary,inner);list.append(row);rows.push(row);
+    }
+    const all=el('button','brief-all','全部展開');all.type='button';
+    all.addEventListener('click',()=>{const open=rows.some(row=>!row.open);for(const row of rows)row.open=open;all.textContent=open?'全部收合':'全部展開';});
+    box.append(all,list);
+    register({title:'行前通知重點',text:items.map(item=>item.when+' '+item.title+' '+item.lines.join(' ')).join(' '),where:'總覽',hash:'home/briefing'});
+    return box;
+  }
+  function alertBox(day){
+    const box=el('div','alert');
+    box.append(el('p','alert-head',(guide.briefing?.source||'注意')+'｜'+day.alertTitle));
+    const ul=el('ul');for(const text of day.alerts)ul.append(el('li','',text));box.append(ul);
+    if(day.context)box.append(el('p','alert-context',day.context));
+    return box;
   }
 
   // ---- daily plan ----
   let activeDay=(todayDay||guide.days[0]).id;
-  function placeStep(day,id,number){
+  function placeStep(day,id,number,old){
     const p=point(id);if(!p)return null;
     const li=el('li'),no=el('span','step-no',String(number)),box=el('details','step');box.id='plan-'+day.id+'-'+id;
     const summary=el('summary'),head=el('span');
@@ -329,12 +371,12 @@
     const row=el('div','actions');
     row.append(link('導航 ↗',dirUrl(p),'btn primary'));
     const base=stayById(day.from||day.sleep)||mainStay;
-    if(base&&!p.noTransit)row.append(link('從住宿出發 ↗',dirUrl(p,base,p.driveOnly?'driving':'transit'),'btn'));
+    if(base&&!p.noTransit&&!day.noHomeRoute)row.append(link('從住宿出發 ↗',dirUrl(p,base,p.driveOnly?'driving':'transit'),'btn'));
     row.append(mapButton('在地圖上看',map=>map.place(id)));
     if(p.thai)row.append(driverButton(placeTarget(p)));
     row.append(shareButton('plan/'+day.id+'/'+id,p.name));
     inner.append(row);box.append(summary,inner);li.append(no,box);
-    register({title:p.name,text:flatten(p)+' '+(p.keywords||''),where:shortDate(day.date)+' 行程',hash:'plan/'+day.id+'/'+id});
+    register({title:p.name,text:flatten(p)+' '+(p.keywords||''),where:shortDate(day.date)+(old?' 舊規劃（參考）':' 行程'),hash:'plan/'+day.id+'/'+id});
     return li;
   }
   function renderPlan(){
@@ -352,22 +394,29 @@
       const section=el('div','day');section.id='plan-'+day.id;section.dataset.day=day.id;section.style.setProperty('--day',dayColor(day));
       const head=el('div','day-head');head.dataset.no=String(Number(day.date.slice(8)));if(dayScenes[day.id])art(head,...dayScenes[day.id]);head.append(el('h3','','Day '+(guide.days.indexOf(day)+1)+'｜'+day.title),el('p','',day.summary));if(day.sun)head.append(el('p','sun',day.sun));
       section.append(head);
-      const list=el('ol','timeline');let number=0;
+      if(day.alerts?.length)section.append(alertBox(day));
+      const list=el('ol','timeline'),oldList=el('ol','timeline');let number=0,oldNumber=0;
       for(const step of day.steps){
-        if(step.place){const li=placeStep(day,step.place,++number);if(li)list.append(li);continue;}
+        const old=Boolean(day.stale&&!step.keep),into=old?oldList:list;
+        if(step.place){const li=placeStep(day,step.place,old?++oldNumber:++number,old);if(li)into.append(li);continue;}
         const li=el('li'),no=el('span','step-no move',step.icon||'→'),box=el('div','step plain');
         const heading=el('p','step-title');if(step.time)heading.append(el('span','step-time',step.time));heading.append(document.createTextNode(step.title));
         box.append(heading);for(const text of step.paras||[])box.append(el('p','',text));
-        if(step.links?.length){const row=el('div','actions');for(const [text,href] of step.links)row.append(link(text+(href.startsWith('#')?'':' ↗'),href,'btn'));box.append(row);}
-        li.append(no,box);list.append(li);
+        if(step.links?.length||step.driver?.length){const row=el('div','actions');for(const [text,href] of step.links||[])row.append(link(text+(href.startsWith('#')?'':' ↗'),href,'btn'));row.append(...stepDrivers(step));box.append(row);}
+        li.append(no,box);into.append(li);
       }
-      section.append(list);
+      if(list.children.length)section.append(list);
       if(day.tips?.length){const tips=el('article','card');tips.append(el('h4','','當天提醒'));const ul=el('ul');for(const tip of day.tips)ul.append(el('li','',tip));tips.append(ul);tips.style.marginTop='14px';section.append(tips);}
-      if(day.pending?.length){const note=el('p','note');note.append(el('strong','','尚未確定：'),document.createTextNode(day.pending.join('、')));section.append(note);}
+      if(day.pending?.length){const note=el('p','note');note.append(el('strong','','以主辦通知為準：'),document.createTextNode(day.pending.join('、')));section.append(note);}
+      if(day.stale&&oldList.children.length){
+        const fold=el('details','old-plan');fold.append(el('summary','','舊規劃（參考）・'+oldList.children.length+' 站'),el('p','note stale',day.stale),oldList);
+        if(day.oldTips?.length){const ul=el('ul','old-tips');for(const tip of day.oldTips)ul.append(el('li','',tip));fold.append(ul);}
+        section.append(fold);
+      }
       const sleep=stayById(day.sleep),row=el('div','actions');
       if(sleep)row.append(link('今晚住：'+sleep.short,'#stay/'+sleep.id,'btn'),link('導航回住宿 ↗',dirUrl(sleep),'btn'));
       row.append(mapButton('當天地圖',map=>map.day(day.id)),shareButton('plan/'+day.id,shortDate(day.date)+' '+day.title));section.append(row);
-      register({title:shortDate(day.date)+' '+day.title,text:day.summary+' '+day.steps.map(s=>s.title||'').join(' ')+' '+(day.tips||[]).join(' '),where:'行程',hash:'plan/'+day.id});
+      register({title:shortDate(day.date)+' '+day.title,text:[day.alertTitle,...(day.alerts||[]),day.summary,...day.steps.map(s=>s.title||''),...(day.tips||[])].filter(Boolean).join(' '),where:'行程',hash:'plan/'+day.id});
       view.append(section);
     }
     showDay(activeDay);
@@ -382,7 +431,7 @@
   function renderStay(){
     const view=$('view-stay');view.replaceChildren();
     view.append(title('住宿','地址、入住時間與回程導航'));
-    const grid=el('div','grid');for(const stay of guide.stays)grid.append(stayCard(stay,false));view.append(grid);
+    const grid=el('div','grid');for(const stay of [...guide.stays].sort((a,b)=>(b.id===todayDay?.sleep)-(a.id===todayDay?.sleep)))grid.append(stayCard(stay,false));view.append(grid);
     if(guide.stayNotes?.length){view.append(el('h3','section-title','住宿周邊'));const more=el('div','grid two');for(const item of guide.stayNotes)more.append(card(item,'stay'));view.append(more);}
   }
   function renderCards(viewId,heading,sub,groups){
@@ -409,7 +458,7 @@
   // ---- share a deep link ----
   function share(hash,text){
     const url=location.origin+location.pathname+'#'+hash;
-    if(navigator.share)navigator.share({title:text+'｜Bangkok Trip Note',url}).catch(()=>{});
+    if(navigator.share)navigator.share({title:text+'｜Bangkok Trip',url}).catch(()=>{});
     else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast('已複製連結，可以貼到 LINE'),()=>toast('無法複製，請長按網址列複製'));
     else toast('無法複製，請長按網址列複製');
   }
@@ -422,18 +471,39 @@
     if(buttons?.length){const row=el('div','actions');row.append(...buttons);box.append(row);}
     openSheet(heading,box);
   }
+  // Which card goes to which driver: the van from the airport or Bangkok only reaches the pier,
+  // so an island stay's address is for the songthaew on the island, and its card offers the pier instead.
   function showDriver(t){
     const buttons=[];
+    if(t.pier){const swap=el('button','btn primary','改看碼頭（給包車司機）');swap.type='button';swap.addEventListener('click',()=>showDriver(t.pier()));buttons.push(swap);}
     if(t.phone)buttons.push(link('撥電話 '+t.phone,telHref(t.phone),'btn'));
-    if(t.nav)buttons.push(link('導航 ↗',dirUrl(t.nav),'btn primary'));
-    showBig('給司機看',t.thai,[['driver-ask','ไปที่นี่（請載我到這裡）'],['driver-name',t.name],['driver-address',t.address]],buttons);
+    if(t.nav)buttons.push(link('導航 ↗',dirUrl(t.nav),t.pier?'btn':'btn primary'));
+    showBig(t.who||'給司機看',t.thai,[['driver-ask','ไปที่นี่（請載我到這裡）'],['driver-name',t.name],['driver-address',t.address],['driver-note',t.note]],buttons);
   }
-  function driverButton(t){const button=el('button','btn','給司機看');button.type='button';button.addEventListener('click',()=>showDriver(t));return button;}
-  const stayTarget=stay=>({name:stay.name,thai:stay.addressTh,phone:stay.phone,address:stay.address,nav:stay});
-  const placeTarget=p=>({name:p.name,thai:p.thai,nav:p});
+  function driverButton(t,label){const button=el('button','btn',label||'給司機看');button.type='button';button.addEventListener('click',()=>showDriver(t));return button;}
+  const placeTarget=p=>({name:p.name,short:p.short||p.name,thai:p.thai,nav:p,note:p.driverNote});
+  const stayTarget=stay=>{
+    const pier=stay.via?point(stay.via):null;
+    return {name:stay.name,short:stay.short,thai:stay.addressTh,phone:stay.phone,address:stay.address,nav:stay,
+      who:stay.island?'給島上雙條車司機看':'',
+      note:stay.island?'這是沙美島上的地址，上島之後給雙條車司機看。從機場或曼谷出發的包車只開到碼頭，給包車司機看的是碼頭。':'',
+      pier:pier?.thai?()=>placeTarget(pier):null};
+  };
+  // A stay id or a place id → what to show a driver (null when there is no Thai text for it).
+  function targetById(id){
+    const stay=stayById(id);if(stay)return stay.addressTh?stayTarget(stay):null;
+    const p=id?point(id):null;return p?.thai?placeTarget(p):null;
+  }
+  const stepDrivers=step=>(step.driver||[]).map(targetById).filter(Boolean).map(t=>driverButton(t,'給司機看：'+t.short));
+  // Tools list: today's destinations first, then the rest in trip order.
   function driverTargets(){
-    const list=guide.stays.filter(stay=>stay.addressTh).map(stayTarget);
-    for(const id of Object.keys(guide.places)){const p=point(id);if(p?.thai)list.push(placeTarget(p));}
+    const seen=new Set(),list=[];
+    const add=t=>{if(t&&!seen.has(t.name)){seen.add(t.name);list.push(t);}};
+    const addDay=day=>{for(const step of day.steps){if(step.place)add(targetById(step.place));for(const id of step.driver||[])add(targetById(id));}add(targetById(day.sleep));};
+    if(todayDay)addDay(todayDay);
+    for(const day of guide.days)addDay(day);
+    for(const stay of guide.stays)add(targetById(stay.id));
+    for(const id of Object.keys(guide.places))add(targetById(id));
     return list;
   }
   const phrases=()=>guide.info.find(group=>group.id==='thai')?.cards[0].table.rows||[];
@@ -500,13 +570,24 @@
   function stepsOf(day){
     return day.steps.map((step,i)=>{
       const p=step.place?point(step.place):null;
-      return {key:'done-'+day.id+'-'+i,title:p?p.name:step.title,brief:p?p.brief:(step.paras||[])[0],time:step.time,place:p,links:step.links,hash:p?'plan/'+day.id+'/'+p.id:'plan/'+day.id};
+      return {key:'done-'+day.id+'-'+i,title:p?p.name:step.title,brief:p?p.brief:(step.paras||[])[0],time:step.time,place:p,links:step.links,driver:step.driver,hash:p?'plan/'+day.id+'/'+p.id:'plan/'+day.id};
     }).filter(step=>step.title);
   }
   function renderNow(box){
     box.replaceChildren();
     const diff=dayNumber(guide.trip.start)-dayNumber(today),actions=el('div','actions');
-    if(todayDay){
+    if(todayDay?.stale){
+      box.style.setProperty('--day',dayColor(todayDay));
+      box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+(guide.days.indexOf(todayDay)+1)+'｜'+todayDay.title));
+      box.append(el('h3','now-title',todayDay.alertTitle||todayDay.title));
+      if(todayDay.alerts?.length){const ul=el('ul');for(const text of todayDay.alerts)ul.append(el('li','',text));box.append(ul);}
+      box.append(el('p','note','今天幾點集合、去哪裡，以主辦在群組發的行程表為準。'));
+      if(todayDay.sun)box.append(el('p','sub',todayDay.sun));
+      const ids=[...new Set([...todayDay.steps.filter(step=>step.keep).flatMap(step=>[step.place,...(step.driver||[])]),todayDay.sleep].filter(Boolean))];
+      for(const t of ids.map(targetById).filter(Boolean))actions.append(driverButton(t,'給司機看：'+t.short));
+      const sleep=stayById(todayDay.sleep);if(sleep)actions.append(link('導航回住宿 ↗',dirUrl(sleep),'btn'));
+      actions.append(link('今天的注意事項','#plan/'+todayDay.id,'btn primary'));
+    } else if(todayDay){
       const steps=stepsOf(todayDay),found=steps.findIndex(step=>!checks[step.key]),at=found<0?steps.length:found,step=steps[at];
       box.style.setProperty('--day',dayColor(todayDay));
       box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+(guide.days.indexOf(todayDay)+1)+'｜'+todayDay.title));
@@ -517,25 +598,32 @@
         if(step.place?.facts)box.append(facts(step.place.facts.slice(0,2)));
         if(steps[at+1])box.append(el('p','sub','之後：'+steps[at+1].title));
         if(step.place){actions.append(link('導航 ↗',dirUrl(step.place),'btn primary'));if(step.place.thai)actions.append(driverButton(placeTarget(step.place)));}
+        actions.append(...stepDrivers(step));
         for(const [text,href] of step.links||[])actions.append(link(text,href,'btn'));
         actions.append(link('詳情','#'+step.hash,'btn'));
         const done=el('button','btn',steps[at+1]?'完成，看下一站':'完成');done.type='button';done.addEventListener('click',()=>{checks[step.key]=true;saveChecks();renderNow(box);});actions.append(done);
       } else box.append(el('h3','now-title','今天的行程走完了'),el('p','','辛苦了，回住宿休息吧。'));
+      if(todayDay.alerts?.length){const note=el('p','note');note.append(el('strong','','今天注意：'+todayDay.alertTitle+'。'),document.createTextNode(todayDay.alerts[0]));box.append(note);}
       if(todayDay.sun)box.append(el('p','sub',todayDay.sun));
       const sleep=stayById(todayDay.sleep);
-      if(sleep){actions.append(link('導航回住宿 ↗',dirUrl(sleep),'btn'));if(!step&&sleep.addressTh)actions.append(driverButton(stayTarget(sleep)));}
+      if(sleep){
+        // Until the group is on the island, the way to tonight's stay is the pier and the boat, not a drive to the hotel.
+        if(sleep.island&&step)actions.append(link('今晚住：'+sleep.short,'#stay/'+sleep.id,'btn'));
+        else actions.append(link('導航回住宿 ↗',dirUrl(sleep),'btn'));
+        if(!step&&sleep.addressTh)actions.append(driverButton(stayTarget(sleep),sleep.island?'給雙條車司機看':'給司機看'));
+      }
       if(at>0){const back=el('button','btn','回上一站');back.type='button';back.addEventListener('click',()=>{checks[steps[at-1].key]=false;saveChecks();renderNow(box);});actions.append(back);}
       actions.append(link('今天全部行程','#plan/'+todayDay.id,'btn'));
     } else if(diff===0){
       box.append(el('p','kicker','今天・出發日'),el('h3','now-title','今晚出發'));
-      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','建議 19:30–20:00 前到；集合時間與地點以主辦通知為準'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時）']]));
-      actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
+      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','沒有統一集合，自己抓好時間（含掛行李）；一般建議 19:30–20:00 前到'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），之後搭包車到 Ban Phe 碼頭']]));
+      actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行前通知','#home/briefing','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else if(diff>0){
-      const left=guide.todo.filter(item=>!checks[item.id]).length,wait=dayNumber(guide.trip.tdacOpen)-dayNumber(today);
+      const left=todoItems.filter(item=>!checks[item.id]).length,wait=dayNumber(guide.trip.tdacOpen)-dayNumber(today);
       box.append(el('p','kicker','出發前'),el('h3','now-title','出發前準備'));
-      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['待確認',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
+      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；各自到機場'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
       if(wait<=0)actions.append(link('填 TDAC ↗','https://tdac.immigration.go.th/arrival-card/#/home','btn primary'));
-      actions.append(link('待確認清單','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
+      actions.append(link('行前通知','#home/briefing','btn'),link('出發前檢查','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else {box.hidden=true;return;}
     box.append(actions);
   }
@@ -544,6 +632,10 @@
   function connection(){$('offline').hidden=navigator.onLine;}
   addEventListener('online',connection);addEventListener('offline',connection);connection();
   if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+
+  // A page left open on a phone can outlive the day: start over when the date in Bangkok has changed.
+  function rollover(){if(!nowParam&&!document.hidden&&!sheet.open&&bangkokToday()!==today)location.reload();}
+  document.addEventListener('visibilitychange',rollover);addEventListener('pageshow',rollover);
 
   // ---- routing ----
   const tabs=$('tabs');
@@ -557,6 +649,7 @@
   function flash(node){
     if(!node)return;
     if(node.tagName==='DETAILS')node.open=true;
+    const fold=node.closest('details.old-plan');if(fold)fold.open=true;
     requestAnimationFrame(()=>{node.scrollIntoView({behavior:reducedMotion?'auto':'smooth',block:'start'});const box=node.classList.contains('card')?node:node.closest('.card')||node;box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');});
   }
   let currentView='';
@@ -579,6 +672,8 @@
   function heroState(){
     const hero=document.querySelector('.hero'),home=currentView==='home'&&hero;
     document.body.classList.toggle('at-hero',Boolean(home&&scrollY<hero.offsetHeight-90));
+    // Stop the hero's sky animations once it is out of sight (saves battery on phones).
+    document.body.classList.toggle('hero-off',Boolean(hero&&(!home||scrollY>hero.offsetHeight)));
     if(home&&!reducedMotion)hero.style.setProperty('--p',Math.min(1,scrollY/hero.offsetHeight).toFixed(3));
     $('progress').style.transform='scaleX('+Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4)+')';
   }

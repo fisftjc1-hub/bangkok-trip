@@ -1,12 +1,24 @@
 // Guide content. Facts were checked on 2026-11-12; items marked 「再確認」 had conflicting or secondary sources.
+// 2026-12-09: updated from the organiser's pre-departure briefing (briefing, day alerts, cash, vans, weather).
 // Do not put booking confirmations, personal contacts or credentials in this public file.
 window.GUIDE = {
-  updated: '2026-11-12',
-  disclaimer: '開放時間、票價、船班與法規以 2026/11/12 查到的公開資料整理，標示「再確認」者來源不一致；出發前與當天請以官方公告和訂房確認信為準。',
+  updated: '2026-12-09',
+  disclaimer: '開放時間、票價、船班與法規以 2026/11/12 查到的公開資料整理，12/9 依主辦的行前通知更新；標示「再確認」者來源不一致。出發前與當天請以主辦通知、官方公告和訂房確認信為準。',
   trip: {name: '曼谷・沙美島', start: '2026-12-11', end: '2026-12-16', people: 15, route: '沙美島 1 晚 → 曼谷 3 晚', rate: 0.98, tdacOpen: '2026-12-09',
     flights: [
       {label: '去程', code: 'CI837', date: '12/11（五）', from: 'TPE', fromName: '桃園・第一航廈', to: 'BKK', toName: '曼谷・蘇凡納布', dep: '22:30', arr: '01:35', arrNote: '+1', text: '桃園 TPE 第一航廈 22:30 → 蘇凡納布 BKK 01:35（12/12）'},
       {label: '回程', code: 'CI832', date: '12/16（三）', from: 'BKK', fromName: '曼谷・蘇凡納布', to: 'TPE', toName: '桃園', dep: '14:05', arr: '18:40', text: '蘇凡納布 BKK 14:05 → 桃園 TPE 18:40'}
+    ]},
+
+  // Organiser's pre-departure briefing of 2026-12-09. Day-specific items live on each day (alertTitle / alerts).
+  briefing: {date: '2026-12-09', source: '主辦 12/9 行前通知',
+    head: [
+      {when: '12/11（五）', title: '出發：各自到機場', href: '#move/flights', lines: ['CI837，22:30 桃園第一航廈起飛；電子機票已經發在群組。', '沒有統一集合：自己抓好到機場的時間，掛行李的時間也要算進去。', '記得先填入境卡 TDAC。']},
+      {when: '必帶', title: '護照、現金、雨傘', href: '#info/packing', lines: ['護照最重要：上機捷或計程車前再確認一次。', '每人至少 2 萬泰銖或等值外幣現金：入境時海關會隨機抽查，搭渡輪和有些店家也只收泰銖。', 'eSIM、旅平險、個人藥品、防曬，有需要的先準備。', '雨傘：可能會有陣雨（不會整天下），也可以拿來遮太陽。', '兩間住宿在 Booking 都顯示提供免費盥洗用品，習慣用自己的也可以帶。']}
+    ],
+    tail: [
+      {when: '包車', title: '淘泰朗，分 3 台車，先確認車牌', href: '#move/van', lines: ['上車前先確認車牌再上車。', '這家車行有泰國公司登記，也在泰國陸運局的持照廂型車業者名單上。', '包車和包船都已經訂好。']},
+      {when: '天氣', title: '很熱，記得多喝水', href: '#info/weather', lines: ['白天大約 33–35°C，晚上也有 25–26°C 左右；做好防曬。']}
     ]},
 
   // Shown on the always-visible emergency button.
@@ -18,13 +30,14 @@ window.GUIDE = {
       name: 'Ratchada Retreat Boutique Suites', short: 'Ratchada Retreat', zh: '曼谷 Ratchada／Din Daeng',
       when: '12/13–12/16 · 3 晚', who: '全團',
       query: 'Ratchada Retreat Boutique Suites', placeId: 'ChIJu2qNA6ef4jARC7qjW5LbJAA', lat: 13.7628673, lng: 100.5634893,
-      address: '582/30 Thanon Asok-Din Daeng, Din Daeng, Bangkok 10400',
+      address: '582/30 Thanon Asok - Din Daeng, Khwaeng Din Daeng, Khet Din Daeng, Bangkok 10400',
       addressTh: '582/30 ถ. อโศก - ดินแดง แขวงดินแดง เขตดินแดง กรุงเทพมหานคร 10400',
       phone: '+66 83 847 2513',
       facts: [
         ['入住', '15:00 後（12/13）'],
         ['退房', '11:00 前（12/16）'],
-        ['最近捷運', 'MRT 藍線 Phra Ram 9（BL20），步行約 10–12 分鐘（約 850 m）']
+        ['最近捷運', 'MRT 藍線 Phra Ram 9（BL20），步行約 10–12 分鐘（約 850 m）'],
+        ['盥洗用品', 'Booking 頁面顯示免費提供（主辦 12/9 查詢）；習慣用自己的也可以帶']
       ],
       notes: [
         '步行約 9 分鐘可到 Central Rama 9 百貨（超市、美食街、換匯）。',
@@ -35,11 +48,11 @@ window.GUIDE = {
       links: [['Booking 頁面', 'https://www.booking.com/hotel/th/ratchada-retreat-boutique-suites.html']]
     },
     {
-      id: 'baanploy', mapPlace: 'baanploy',
+      id: 'baanploy', mapPlace: 'baanploy', island: true, via: 'banphe',
       name: 'Baan Ploy Sea', short: 'Baan Ploy Sea', zh: '班普羅海飯店・沙美島 Ao Noi Na',
       when: '12/12 · 1 晚', who: '全團',
       query: 'Baan Ploy Sea Koh Samet', lat: 12.57543, lng: 101.45715,
-      address: '84 Moo 4, Tumbol Phe, Amphur Mueng, Rayong 21160（實際位置在島上北岸 Ao Noi Na）',
+      address: '84 Moo 4 Koh Samed, Tumbol Phe, Amphur Muang, Rayong 21160（在島上北岸 Ao Noi Na）',
       addressTh: 'บ้านพลอยทะเล เกาะเสม็ด (อ่าวน้อยหน่า)',
       phone: '+66 38 644 355',
       facts: [
@@ -50,16 +63,17 @@ window.GUIDE = {
         ['去程船班', 'Ban Phe → 沙美島：11:00／13:30／16:00'],
         ['回程船班', 'Na Dan 碼頭 → Ao Prao Pier：10:00／12:30／15:00（提前 30 分鐘在大廳等）'],
         ['船資', '來回成人 340 泰銖；包快艇單程 7–18 人每艘 5,000 泰銖'],
-        ['周邊', '便利商店與 ATM 約 850 m；Sai Kaew Beach 約 1.2 km；大廳前有島上計程車']
+        ['周邊', '便利商店與 ATM 約 850 m；Sai Kaew Beach 約 1.2 km；大廳前有島上計程車'],
+        ['盥洗用品', 'Booking 頁面顯示免費提供（主辦 12/9 查詢）；習慣用自己的也可以帶']
       ],
       notes: [
-        '出發前 30 分鐘到 Ao Prao Pier 報到；15 人建議先向飯店登記船班或包船。',
+        '包車與包船主辦已經訂好（12/9 通知）；在哪個碼頭、幾點上船以主辦通知為準。飯店接駁船的時刻留在這裡當參考。',
         '上島需付國家公園門票，是否由飯店代收未確認，請每人備 300 泰銖現金。'
       ],
       links: [['飯店官網', 'https://www.baanploysea.com/'], ['接駁船說明', 'https://www.baanploysea.com/transportation/'], ['Ao Prao Pier 位置', 'https://goo.gl/maps/q6UnTsFds2mRZZme7']]
     },
     {
-      id: 'seaqueen', mapPlace: 'seaqueen',
+      id: 'seaqueen', mapPlace: 'seaqueen', island: true, via: 'banphe',
       name: 'SEAQUEEN The Pool, Koh Samed', short: 'SEAQUEEN The Pool', zh: '沙美島・Na Dan 碼頭附近',
       when: '12/12 · 1 晚', who: '部分成員',
       query: 'SEAQUEEN The Pool Koh Samed', lat: 12.5738074, lng: 101.464078,
@@ -84,11 +98,12 @@ window.GUIDE = {
 
   // Extra details for the places in itinerary.js (names and coordinates come from there).
   places: {
-    banphe: {thai: 'ท่าเรืออ่าวพร้าว บ้านเพ ระยอง', name: 'Ban Phe・Ao Prao Pier', query: 'Ao Prao Pier Ban Phe', noTransit: true, brief: '搭飯店接駁船上島的碼頭',
+    banphe: {thai: 'ท่าเรืออ่าวพร้าว บ้านเพ ระยอง', name: 'Ban Phe・Ao Prao Pier（碼頭）', short: 'Ban Phe 碼頭', query: 'Ao Prao Pier Ban Phe', noTransit: true, brief: '從機場包車到這裡，再搭船上島',
+      driverNote: '這是 Baan Ploy Sea 飯店接駁船用的 Ao Prao Pier。包船實際在哪個碼頭上船以主辦通知為準，出發前先確認。',
       facts: [['飯店船班', '11:00／13:30／16:00（Baan Ploy Sea 接駁船）'], ['碼頭電話', '+66 38 651 134'], ['碼頭時間', '每日 07:00–18:00'], ['船資', '來回成人 340 泰銖']],
-      tips: ['出發前 30 分鐘到碼頭報到。', '地圖上的標記是 Ban Phe 碼頭區的概略位置，實際上船處請用「Ao Prao Pier 位置」連結。', '住 SEAQUEEN 的人也可改搭 Nuan Thip 碼頭的公船到 Na Dan（單程約 50 泰銖，約每小時一班，船滿才開）。'],
+      tips: ['12/12 從機場出發的包車是開到碼頭，不是開到飯店；跟司機確認目的地時，給他看的是碼頭。', '包船在哪個碼頭上船以主辦通知為準；Ao Prao Pier 是飯店接駁船用的碼頭。', '搭飯店接駁船的話，出發前 30 分鐘到碼頭報到。', '地圖上的標記是 Ban Phe 碼頭區的概略位置，Ao Prao Pier 請用下面的「Ao Prao Pier 位置」連結。', '住 SEAQUEEN 的人也可改搭 Nuan Thip 碼頭的公船到 Na Dan（單程約 50 泰銖，約每小時一班，船滿才開）。'],
       links: [['Ao Prao Pier 位置', 'https://goo.gl/maps/q6UnTsFds2mRZZme7']], keywords: '碼頭 船 接駁 Nuan Thip'},
-    nadan: {thai: 'ท่าเรือหน้าด่าน เกาะเสม็ด', noTransit: true, brief: '沙美島主要碼頭；回程接駁船在這裡上船',
+    nadan: {thai: 'ท่าเรือหน้าด่าน เกาะเสม็ด', short: 'Na Dan 碼頭', noTransit: true, brief: '沙美島主要碼頭；回程接駁船在這裡上船',
       facts: [['回程飯店船', '10:00／12:30／15:00 → Ao Prao Pier'], ['公船', '往 Ban Phe 約 08:00–18:00，末班時間各來源不一，再確認']],
       tips: ['碼頭附近可租機車（每日約 400 泰銖起）、搭雙條車。', '國家公園售票處在碼頭往 Sai Kaew 的路上。'], keywords: '碼頭 船'},
     seaqueen: {name: 'SEAQUEEN The Pool（部分成員住宿）', query: 'SEAQUEEN The Pool Koh Samed', noTransit: true, brief: 'Na Dan 碼頭旁，14:00 起入住',
@@ -104,7 +119,7 @@ window.GUIDE = {
     palace: {thai: 'พระบรมมหาราชวัง', query: 'Grand Palace Bangkok', brief: '外國人 500 泰銖・15:30 前入場',
       facts: [['售票／入場', '08:30–15:30（官網關門時間寫法不一，請 15:30 前進場）'], ['門票', '500 泰銖，含玉佛寺；線上票不可退改'], ['入口', 'Mani Noppharat 門'], ['最近車站', 'MRT Sanam Chai 步行約 15 分鐘；或 Tha Chang 碼頭']],
       tips: ['服裝要遮肩、遮膝：不可無袖、短褲、短裙、破褲。', '門口附近自稱「今天休館」來搭話的人不要理，直接走到售票處。'],
-      warn: '2026 年 8 月曾因王室儀式縮短開放並加嚴服裝規定，12 月是否仍受影響未確認，出發前看官網公告。',
+      warn: '詩麗吉王太后的皇家火化儀式在 12/15–19 舉行（12/16 火化，地點是大皇宮旁的 Sanam Luang）。皇室事務局已公告 12/6、12/12 彩排日休館；另有媒體報導 12/12–12/20 每天都不對外開放，但沒查到官方的完整公告（2026/12/9 查詢）。要去之前務必先看官網。',
       links: [['官方購票', 'https://www.royalgrandpalace.th/en/buy-ticket']], keywords: '大皇宮 門票 服裝 寺廟'},
     emerald: {thai: 'วัดพระแก้ว', query: 'Wat Phra Kaew Bangkok', brief: '在大皇宮內，同一張門票', paras: ['玉佛寺位於大皇宮範圍內，不需另外購票。殿內不可拍照，進殿需脫鞋。'], keywords: '玉佛寺 寺廟'},
     watpho: {thai: 'วัดโพธิ์ ท่าเตียน', query: 'Wat Pho Bangkok', brief: '300 泰銖・08:00–19:30',
@@ -137,44 +152,55 @@ window.GUIDE = {
     bigc: {thai: 'บิ๊กซี ราชดำริ', query: 'Big C Ratchadamri', brief: '零食伴手禮採買・09:00 開門',
       facts: [['營業', '09:00 起，多數資料寫到凌晨 02:00（關門時間再確認）'], ['退稅', '同日滿 2,000 泰銖，憑護照到店內退稅櫃台開 P.P.10 表單'], ['最近車站', 'BTS Chit Lom']],
       tips: ['退稅櫃台樓層各來源不一，到場直接問。', '比百貨早開門，適合放在最後一天早上。'], keywords: '超市 伴手禮 零食 退稅'},
-    airport: {thai: 'สนามบินสุวรรณภูมิ ขาออก', query: 'Suvarnabhumi Airport Departures', driveOnly: true, brief: '蘇凡納布 BKK・回程',
-      facts: [['班機', 'CI832 14:05 起飛，18:40 抵達桃園'], ['出發', '10:30 從住宿出發，約 11:30 前到機場'], ['車程', '不塞車推估 40–60 分鐘；尖峰（07:00–09:30、16:00–19:00）可能加倍']],
+    airport: {thai: 'สนามบินสุวรรณภูมิ ขาออก', short: '蘇凡納布機場', query: 'Suvarnabhumi Airport Departures', driveOnly: true, brief: '蘇凡納布 BKK・回程',
+      facts: [['班機', 'CI832 14:05 起飛，18:40 抵達桃園'], ['出發', '原規劃 10:30 從住宿出發；12/16 是泰國特別公休日，主辦會多留交通時間，實際時間以主辦通知為準'], ['車程', '不塞車推估 40–60 分鐘；尖峰（07:00–09:30、16:00–19:00）可能加倍']],
       tips: ['退稅金額滿 20,000 泰銖的人，報到前先到海關檢查櫃台驗貨。', '過移民關後到 VAT Refund 辦公室領款。'], links: [['退稅流程', '#info/vat'], ['機場交通', '#move/airport']], keywords: '機場 退稅 回程'}
   },
 
   days: [
     {id: 'd12', date: '2026-12-12', title: '沙美島', brief: '包車到 Ban Phe，搭船上島', sleep: 'baanploy', sun: '沙美島日落約 17:50',
-      summary: '凌晨 01:35 抵達曼谷，包車到 Ban Phe，從 Ao Prao Pier 搭飯店接駁船上島，入住 Baan Ploy Sea，下午到傍晚在 Sai Kaew Beach 與 Ao Phai。',
+      summary: '凌晨 01:35 抵達曼谷，從機場包車到 Ban Phe 的碼頭，搭船上島，入住 Baan Ploy Sea，下午到傍晚在 Sai Kaew Beach 與 Ao Phai。包車與包船已訂好，上船的碼頭與時間以主辦通知為準。',
       steps: [
-        {title: '抵達蘇凡納布機場 BKK', icon: '機', time: '01:35', paras: ['中華航空 CI837，12/11（五）22:30 從桃園第一航廈起飛。入境、領行李後大約 02:30–03:00 才出得了機場。', '飯店接駁船最早一班是 11:00，從機場到 Ban Phe 車程約 2.5–3 小時，中間有好幾個小時的空檔。'], links: [['落地流程清單', '#info/arrive']]},
-        {title: '曼谷 → Ban Phe 包車', icon: '車', paras: ['車程約 2.5–3.5 小時，尖峰更久。15 人加行李通常要 2 台 van。']},
+        {title: '抵達蘇凡納布機場 BKK', icon: '機', time: '01:35', paras: ['中華航空 CI837，12/11（五）22:30 從桃園第一航廈起飛。入境、領行李後大約 02:30–03:00 才出得了機場。', '出機場後直接上包車往 Ban Phe 的碼頭，車程約 2.5–3 小時。到碼頭後幾點上船以主辦通知為準；Baan Ploy Sea 15:00 才能入住。'], links: [['落地流程清單', '#info/arrive']]},
+        {title: '機場 → Ban Phe 碼頭（包車）', icon: '車', driver: ['banphe'], paras: ['淘泰朗的包車從機場直接開到 Ban Phe 的碼頭，不會先到飯店；跟司機確認目的地時，給他看的是碼頭。', '車程約 2.5–3.5 小時，尖峰更久。全團分 3 台車，上車前先確認車牌（主辦 12/9 通知）。']},
         {place: 'banphe'},
-        {title: '搭船上島', icon: '船', paras: ['飯店接駁船 11:00／13:30／16:00；錯過末班就要包快艇（7–18 人每艘單程 5,000 泰銖）。']},
+        {title: '搭船上島', icon: '船', paras: ['包車與包船主辦已經訂好（12/9 通知）；在哪個碼頭、幾點上船以主辦通知為準。', '參考：Baan Ploy Sea 的飯店接駁船是 11:00／13:30／16:00。渡輪只收泰銖。']},
         {place: 'nadan'}, {place: 'seaqueen'}, {place: 'baanploy'}, {place: 'saikaew'}, {place: 'aophai'}
       ],
       tips: ['每人備 300 泰銖現金付國家公園門票。', '島上便利商店與 ATM 離飯店約 850 m，防曬、水、現金先帶好。', '島上移動靠雙條車：共乘到 Sai Kaew／Ao Phai 每人約 20–60 泰銖，沒有公告價，上車前先講好。'],
-      pending: ['凌晨抵達後到搭船前怎麼安排（機場休息、提早到 Ban Phe，或包快艇早點上島）', '搭哪一班船', '海灘酒吧／夕陽地點']},
-    {id: 'd13', date: '2026-12-13', title: '舊城・河岸', brief: '回曼谷，大皇宮、臥佛寺、鄭王廟', sleep: 'ratchada', sun: '沙美島日出約 06:25・曼谷日落約 17:50',
-      summary: '上午搭船、包車回曼谷，下午走大皇宮、臥佛寺、鄭王廟，傍晚在 Supanniga 看夕陽吃晚餐，之後到 ICONSIAM。',
+      pending: ['凌晨抵達後到上船前的安排', '上船時間與碼頭', '海灘酒吧／夕陽地點']},
+    {id: 'd13', date: '2026-12-13', title: '回曼谷', brief: '搭船、包車回曼谷，路上會塞車', sleep: 'ratchada', noHomeRoute: true, sun: '沙美島日出約 06:25・曼谷日落約 17:50',
+      alertTitle: '回曼谷的路上會塞車',
+      alerts: ['剛好碰到 Tomorrowland（全球前幾大的電音節）最後一天，回曼谷的路上會遇到封路，可能要繞路、塞車，就趁機在車上補眠。'],
+      context: 'Tomorrowland Thailand 在 12/11–13 於春武里府 Bang Lamung 的 Wisdom Valley 舉行（芭達雅近郊），從羅勇回曼谷的公路會經過這一帶。封路的路段與時間沒查到官方公告（2026/12/9 查詢）。',
+      stale: '11/12 的舊規劃，還沒依主辦的新行程表更新，只當參考；實際行程以主辦在群組發的行程表為準。',
+      summary: '上午離開沙美島，搭船回 Ban Phe，再搭包車回曼谷，入住 Ratchada Retreat。回程會遇到 Tomorrowland 的封路。下午與晚上的行程以主辦的行程表為準。',
       steps: [
-        {title: '沙美島 → Ban Phe → 曼谷', icon: '船', time: '10:00 船', paras: ['回程接駁船 10:00／12:30／15:00 從 Na Dan 碼頭開，提前 30 分鐘在飯店大廳等。Baan Ploy Sea 12:00 前退房。', '上岸後包車回曼谷約 2.5–3.5 小時。Ratchada Retreat 15:00 後才能入住。']},
+        {title: '沙美島 → Ban Phe → 曼谷', icon: '船', keep: true, paras: ['回程幾點、在哪個碼頭上船以主辦通知為準（包船已訂）。Baan Ploy Sea 12:00 前退房。', '參考：飯店接駁船 10:00／12:30／15:00 從 Na Dan 碼頭開，提前 30 分鐘在飯店大廳等。', '上岸後包車回曼谷約 2.5–3.5 小時。Ratchada Retreat 15:00 後才能入住。', '島上到碼頭搭雙條車，給司機看的是碼頭；上岸後包車的目的地在曼谷（第一站以主辦通知為準）。'], driver: ['nadan', 'ratchada']},
         {place: 'palace'}, {place: 'emerald'}, {place: 'watpho'}, {place: 'watarun'}, {place: 'supanniga'}, {place: 'iconsiam'}
       ],
-      tips: ['時間很緊：大皇宮 15:30 停止入場。搭 10:00 的船、11:00 左右從 Ban Phe 出發，最快也要 14:00 前後才到舊城。', '建議讓車直接開到大皇宮，行李留在車上，逛完再回住宿；或把大皇宮改到別天上午。', '今天全程寺廟：出門就穿遮肩、遮膝的衣服，鞋子好穿脫。', '晚上回住宿：MRT Sanam Chai 搭藍線直達 Phra Ram 9（11 站，約 25 分鐘）。'],
-      pending: ['回程船班與包車時間', 'Supanniga 訂位']},
-    {id: 'd14', date: '2026-12-14', title: 'Siam・Bangna', brief: '市中心購物，下午 Mega Bangna、Topgolf', sleep: 'ratchada', sun: '日落約 17:50',
-      summary: '上午到 Siam 商圈（Paragon、CentralWorld、四面佛），下午往東南到 Mega Bangna，晚上 Topgolf。',
+      oldTips: ['時間很緊：大皇宮 15:30 停止入場。搭 10:00 的船、11:00 左右從 Ban Phe 出發，最快也要 14:00 前後才到舊城。', '建議讓車直接開到大皇宮，行李留在車上，逛完再回住宿；或把大皇宮改到別天上午。', '今天全程寺廟：出門就穿遮肩、遮膝的衣服，鞋子好穿脫。', '晚上回住宿：MRT Sanam Chai 搭藍線直達 Phra Ram 9（11 站，約 25 分鐘）。'],
+      pending: ['回程上船與包車時間', '當天下午、晚上的行程']},
+    {id: 'd14', date: '2026-12-14', title: '曼谷・寺廟', brief: '早上參觀寺廟要遮肩遮膝，下午起服裝自由', sleep: 'ratchada', sun: '日落約 17:50',
+      alertTitle: '早上參觀寺廟：遮肩遮膝',
+      alerts: ['早上參觀寺廟：不能穿無袖、短褲、短裙，肩膀和膝蓋要遮住。', '剛好遇到泰國國喪期間，去寺廟這類地方建議穿素一點。', '只有早上有服裝規定，可以帶件外套或長裙套著；下午到晚餐都沒有服裝規定。'],
+      stale: '11/12 的舊規劃，還沒依主辦的新行程表更新，只當參考；實際行程以主辦在群組發的行程表為準。',
+      summary: '早上參觀寺廟，有服裝規定；下午到晚餐沒有服裝規定。去哪幾間、幾點集合以主辦的行程表為準。',
       steps: [
         {title: '住宿 → Siam', icon: '車', paras: ['MRT Phra Ram 9 → Sukhumvit，轉 BTS Asok 往 Khu Khot 方向 4 站到 Siam，含轉乘約 25–30 分鐘。MRT 可刷感應信用卡，BTS 要另外買票。']},
         {place: 'paragon'}, {place: 'central'}, {place: 'erawan'},
         {title: 'Siam → Bangna', icon: '車', paras: ['包車或分車叫 Grab 最省時。大眾運輸是 BTS 到 Udom Suk 再轉 Mega Bangna 免費接駁車（車程約 40 分鐘）。']},
         {place: 'mega'}, {place: 'topgolf'},
-        {title: 'Bangna → 住宿', icon: '車', paras: ['距離遠、時間晚，直接叫車回 Ratchada。']}
+        {title: 'Bangna → 住宿', icon: '車', driver: ['ratchada'], paras: ['距離遠、時間晚，直接叫車回 Ratchada。']}
       ],
-      tips: ['Topgolf 按打位計時，15 人訂 3 個打位。', '百貨多半 10:00 才開門，不用太早出發。'],
-      pending: ['Topgolf 預約時段']},
-    {id: 'd15', date: '2026-12-15', title: 'Sukhumvit', brief: '睡晚一點，Asok／Phrom Phong 商圈', sleep: 'ratchada', sun: '日落約 17:50',
-      summary: '睡晚後逛 Terminal 21、EmSphere、EmQuartier，安排按摩與 Rooftop。',
+      oldTips: ['Topgolf 按打位計時，15 人訂 3 個打位。', '百貨多半 10:00 才開門，不用太早出發。'],
+      pending: ['早上的寺廟是哪幾間', '下午與晚上的行程']},
+    {id: 'd15', date: '2026-12-15', title: '曼谷・寺廟與晚餐', brief: '寺廟和晚餐都有服裝規定，記得帶護照', sleep: 'ratchada', sun: '日落約 17:50',
+      alertTitle: '寺廟和晚餐都有服裝規定',
+      alerts: ['寺廟：一樣要遮住肩膀和膝蓋。', '晚餐餐廳：不能穿短褲、運動褲、海灘裝，也不能穿夾腳拖。', '入場可能會查證件，記得帶護照；背包也不要帶太大的。'],
+      context: '12/15–19 是詩麗吉王太后的皇家火化儀式期間。彩排日大皇宮、Sanam Luang 一帶封閉了多條道路；儀式當天的管制範圍沒查到官方公告（2026/12/9 查詢），往舊城區請多留時間。',
+      stale: '11/12 的舊規劃，還沒依主辦的新行程表更新，只當參考；實際行程以主辦在群組發的行程表為準。',
+      summary: '這天有寺廟行程，晚餐的餐廳也有服裝規定，入場可能會查證件。去哪幾間、餐廳與集合時間以主辦的行程表為準。',
       steps: [
         {title: '住宿 → Asok', icon: '車', paras: ['MRT Phra Ram 9 搭 2 站到 Sukhumvit，出站就是 Terminal 21，約 5 分鐘。']},
         {place: 'terminal'},
@@ -183,17 +209,21 @@ window.GUIDE = {
         {title: '按摩・Rooftop', icon: '夜', paras: ['店家尚未決定。15 人按摩要先預約，可以分兩家或分兩批。']}
       ],
       tips: ['最後一晚：先把退稅單與護照整理好，隔天直接帶去機場。', 'BTS 末班車約 24:00，建議 23:00 前進站，不然就叫車。'],
-      pending: ['按摩店家', 'Rooftop 店家']},
-    {id: 'd16', date: '2026-12-16', title: '採買・回程', brief: 'Big C 採買，14:05 班機回台', sleep: null,
-      summary: '早上到 Big C 做最後採買，10:30 從住宿出發往蘇凡納布機場，搭 14:05 的 CI832 回桃園。',
+      pending: ['寺廟是哪幾間', '晚餐餐廳與集合時間']},
+    {id: 'd16', date: '2026-12-16', title: '回程', brief: '14:05 班機回台，提早出發去機場', sleep: null,
+      stale: '11/12 的舊規劃（當天早上去 Big C 採買），還沒依主辦的新行程表更新，只當參考。',
+      alertTitle: '泰國特別公休日，提早去機場',
+      alerts: ['這天剛好是泰國的特別公休日，去機場會多留一點交通時間；出發時間以主辦通知為準。'],
+      context: '12/16 是詩麗吉王太后皇家火化儀式當天（16:30 在大皇宮旁的 Sanam Luang），泰國內閣 11/10 核定為特別公休日；有報導說銀行也休息（2026/12/9 查詢）。',
+      summary: 'Ratchada Retreat 11:00 前退房，前往蘇凡納布機場，搭 14:05 的 CI832 回桃園。這天是泰國特別公休日，會提早出發，時間以主辦通知為準。',
       steps: [
         {place: 'bigc'},
-        {title: '退房、前往機場', icon: '車', time: '10:30', paras: ['Ratchada Retreat 11:00 前退房。15 人加行李請預訂 2 台 van，10:30 出發，約 11:30 前到機場。']},
-        {place: 'airport'},
-        {title: 'CI832 起飛', icon: '機', time: '14:05', paras: ['中華航空 CI832，18:40 抵達桃園。']}
+        {title: '退房、前往機場', icon: '車', keep: true, driver: ['airport'], paras: ['Ratchada Retreat 11:00 前退房。原規劃 10:30 出發；這天是泰國特別公休日，主辦會多留交通時間，實際出發時間以主辦通知為準。', '搭包車的話一樣分 3 台車，上車前先確認車牌。']},
+        {place: 'airport', keep: true},
+        {title: 'CI832 起飛', icon: '機', keep: true, time: '14:05', paras: ['中華航空 CI832，18:40 抵達桃園。']}
       ],
-      tips: ['Siam Paragon、CentralWorld 10:00 才開門，趕不上 10:30 出發，所以這天只排 Big C（09:00 開門）。想逛百貨請排在 12/14 或 12/15。', 'Big C 也很趕：從住宿過去單程約 20 分鐘，實際只能買到 10:00 左右。Big C 開到深夜，前一晚先去買比較從容。', '退稅商品與護照、P.P.10 表單放隨身，不要託運前就封箱。'],
-      pending: ['Big C 排前一晚或當天早上']}
+      tips: ['這天會提早出發去機場，早上幾乎沒有採買時間：想買伴手禮請排在前幾天，Big C 開到深夜，前一晚先去買比較從容。', '退稅商品與護照、P.P.10 表單放隨身，不要託運前就封箱。'],
+      pending: ['往機場的出發時間']}
   ],
 
   quick: [
@@ -201,29 +231,26 @@ window.GUIDE = {
     {title: '給司機看', text: '泰文地址放大顯示', action: 'driver'},
     {title: '匯率換算', text: '泰銖 ↔ 台幣、多人分攤', action: 'money'},
     {title: '泰語放大', text: '常用句指給對方看', action: 'thai'},
-    {title: '落地流程', text: '01:35 抵達後一步一步來', href: '#info/arrive'},
-    {title: '回住宿', text: 'Ratchada Retreat 地址與導航', href: '#stay/ratchada'},
+    {title: '落地流程', text: '01:35 抵達後，到上包車為止', href: '#info/arrive'},
+    {title: '回住宿', tonight: true},
     {title: '捷運怎麼搭', text: '從住宿到各商圈', href: '#move/routes'},
     {title: '沙美島船班', text: '飯店接駁船與公船', href: '#move/boat'},
     {title: '班機', text: '去 CI837 22:30・回 CI832 14:05', href: '#move/flights'},
-    {title: '入境 TDAC', text: '出國前 72 小時內線上填', href: '#info/entry'},
+    {title: '入境 TDAC', text: '抵達前 3 天內線上填（12/9 起）', href: '#info/entry'},
     {title: '退稅', text: '滿 2,000 泰銖・P.P.10', href: '#info/vat'},
     {title: '寺廟服裝', text: '遮肩遮膝、好穿脫的鞋', href: '#info/temple'}
   ],
 
   todo: [
-    {id: 'todo-tdac', text: '每個人：出國前 72 小時內線上填好 TDAC（12/9 起可填），留存確認信'},
-    {id: 'todo-cash', text: '每個人：隨身帶新臺幣 20,000 或等值現金，入境可能抽查財力'},
-    {id: 'todo-arrive', text: '決定 12/12 凌晨抵達後到搭船前的安排'},
-    {id: 'todo-passport', text: '每個人：護照效期 6 個月以上'},
-    {id: 'todo-van12', text: '預訂 12/12 往 Ban Phe、12/13 回曼谷的包車（2 台 van）'},
-    {id: 'todo-boat', text: '向 Baan Ploy Sea 登記 15 人船班，或包快艇'},
-    {id: 'todo-d13', text: '決定 12/13 大皇宮怎麼排（15:30 停止入場）'},
-    {id: 'todo-supanniga', text: 'Supanniga Tha Tien 訂 15 人晚餐'},
-    {id: 'todo-topgolf', text: 'Topgolf 訂 3 個打位'},
-    {id: 'todo-massage', text: '12/15 按摩與 Rooftop 選店、預約'},
-    {id: 'todo-van16', text: '預訂 12/16 10:30 往機場的車（2 台 van）'},
-    {id: 'todo-host', text: '向 Ratchada Retreat 房東確認入住方式與聯絡窗口'}
+    {id: 'todo-tdac', text: '線上填好入境卡 TDAC（12/9 起可以填），確認信截圖存在手機'},
+    {id: 'todo-passport', text: '護照效期 6 個月以上；上機捷或計程車前再確認一次有帶'},
+    {id: 'todo-cash', text: '每人至少 2 萬泰銖或等值外幣現金（入境抽查；渡輪和有些店家只收泰銖）'},
+    {id: 'todo-ticket', text: '在群組找到自己的電子機票'},
+    {id: 'todo-airport', text: '算好自己到桃園機場的時間，掛行李也要算進去（CI837 22:30，第一航廈）'},
+    {id: 'todo-prep', text: 'eSIM、旅平險、個人藥品、防曬、雨傘'},
+    {id: 'todo-clothes', text: '衣服：12/14 早上和 12/15 去寺廟要遮肩遮膝、穿素一點；12/15 晚餐不能穿短褲、運動褲、海灘裝、夾腳拖'},
+    {id: 'todo-drinks', until: '2026-12-10', text: '晚上的飲料還沒點的人：回群組看訊息點完（主辦提醒 12/9 當天要點完）'},
+    {id: 'todo-line', text: '加入泰國行的 Line 群'}
   ],
 
   move: [
@@ -244,14 +271,14 @@ window.GUIDE = {
       {id: 'bts', title: 'BTS（空鐵）', facts: [['付款', '不能刷信用卡；買單程票或 Rabbit 卡'], ['票價', '約 17–65 泰銖'], ['營運', '約 06:00–24:00']], tips: ['售票機多半只收硬幣或小鈔，人多時直接到櫃台買。', 'MRT 與 BTS 是不同系統，轉乘要出站重新買票。', '深夜回程抓 23:00 前進站。']}
     ]},
     {id: 'car', title: '叫車與包車', cards: [
-      {id: 'grab', title: 'Grab／Bolt', paras: ['兩個 App 都能用。Bolt 通常便宜兩三成，Grab 車多、較穩定；尖峰與下雨會加價。'], tips: ['15 人要分 4 台一般車，或叫 2–3 台大車（GrabVan／6 人座）。', '上車地點選好找的大門或 7-Eleven，司機比較不會迷路。', '路邊計程車請司機跳表（meter）；不跳表就換一台。']},
-      {id: 'van', title: '15 人包車', paras: ['一台 van 約坐 9–10 人，15 人加行李通常要 2 台。'], facts: [['市區參考價', '每台 10 小時含司機約 3,950 泰銖，超時每小時約 300 泰銖'], ['曼谷 ↔ Ban Phe', '單程約 2.5–3.5 小時；報價請直接詢問車行']], tips: ['12/12、12/13、12/14（Bangna）、12/16（機場）最適合包車。', '過路費、停車費是否內含，預訂時先問清楚。']}
+      {id: 'grab', title: 'Grab／Bolt', paras: ['兩個 App 都能用。Bolt 通常便宜兩三成，Grab 車多、較穩定；尖峰與下雨會加價。'], tips: ['沒有包車的時段才需要自己叫車：15 人要分 4 台一般車，或叫 2–3 台大車（GrabVan／6 人座）。', '上車地點選好找的大門或 7-Eleven，司機比較不會迷路。', '路邊計程車請司機跳表（meter）；不跳表就換一台。']},
+      {id: 'van', title: '包車：淘泰朗（全團分 3 台）', sub: '主辦 12/9 通知', paras: ['包車訂的是淘泰朗，全團分成 3 台車。上車前先確認車牌再上車。'], facts: [['車行', '淘泰朗；有泰國公司登記，也在泰國陸運局的持照廂型車業者名單上'], ['會用到的路段', '12/12 機場 → Ban Phe 碼頭。12/13 回曼谷、12/16 去機場通知沒有明寫是不是同一家包車，其他天也一樣，都以行程表為準'], ['曼谷 ↔ Ban Phe', '單程約 2.5–3.5 小時，尖峰更久']], tips: ['各車的車牌、司機與集合地點以群組通知為準。', '12/13 回曼谷會遇到 Tomorrowland 最後一天的封路，可能要繞路、塞車。', '12/16 是泰國特別公休日，去機場會多留交通時間。']}
     ]},
     {id: 'boat', title: '沙美島船班', cards: [
       {id: 'hotel-boat', title: 'Baan Ploy Sea 接駁船', sub: 'Ban Phe 的 Ao Prao Pier ↔ 沙美島',
         boards: [{title: 'DEPARTURES・Ban Phe → 沙美島', rows: [['11:00', '沙美島 Baan Ploy Sea', '首班'], ['13:30', '沙美島 Baan Ploy Sea', ''], ['16:00', '沙美島 Baan Ploy Sea', '末班']]}, {title: 'DEPARTURES・沙美島 Na Dan → Ban Phe', rows: [['10:00', 'Ao Prao Pier', '首班'], ['12:30', 'Ao Prao Pier', ''], ['15:00', 'Ao Prao Pier', '末班']]}],
         facts: [['去程', '11:00／13:30／16:00'], ['回程', '10:00／12:30／15:00（Na Dan 碼頭 → Ao Prao Pier）'], ['船資', '來回成人 340 泰銖'], ['包快艇', '單程每艘：1–6 人 2,500 泰銖；7–18 人 5,000 泰銖'], ['碼頭電話', '+66 38 651 134'], ['碼頭停車', '住客每車每晚 100 泰銖']],
-        tips: ['出發前 30 分鐘到碼頭報到。', '回程提前 30 分鐘在飯店大廳等。'], links: [['官方船班', 'https://www.baanploysea.com/transportation/'], ['Ao Prao Pier 位置', 'https://goo.gl/maps/q6UnTsFds2mRZZme7']]},
+        tips: ['出發前 30 分鐘到碼頭報到。', '回程提前 30 分鐘在飯店大廳等。'], warn: '包車與包船主辦已經訂好（12/9 通知）。這張卡是飯店接駁船的時刻與碼頭，當參考用；實際在哪個碼頭、幾點上船以主辦通知為準。', links: [['官方船班', 'https://www.baanploysea.com/transportation/'], ['Ao Prao Pier 位置', 'https://goo.gl/maps/q6UnTsFds2mRZZme7']]},
       {id: 'public-boat', title: '公船與快艇', sub: 'Nuan Thip 碼頭 ↔ Na Dan 碼頭',
         facts: [['公船', 'Ban Phe 出發約 09:00 起每小時一班；單程 50、來回 100 泰銖'], ['末班', '16:00–18:00 之間，各來源不一，再確認'], ['快艇', '無固定班次，10 人分攤約每人 250 泰銖']],
         tips: ['公船是船滿才開，時刻只能參考。', 'SEAQUEEN The Pool 離 Na Dan 碼頭近，搭公船最順。']},
@@ -261,16 +288,16 @@ window.GUIDE = {
       {id: 'flights', title: '班機', sub: '中華航空・桃園 TPE 第一航廈 ↔ 蘇凡納布 BKK',
         boards: [{title: 'FLIGHTS・中華航空', rows: [['22:30', 'CI837 → 曼谷 BKK', '12/11 桃園 T1'], ['14:05', 'CI832 → 桃園 TPE', '12/16 BKK']]}],
         facts: [['去程 CI837', '12/11（五）22:30 桃園起飛 → 12/12（六）01:35 抵達曼谷'], ['回程 CI832', '12/16（三）14:05 曼谷起飛 → 18:40 抵達桃園']],
-        tips: ['時間皆為當地時間，曼谷比台灣慢 1 小時。', '去程建議 19:30–20:00 前到桃園機場（起飛前 2.5–3 小時）；集合時間與地點以主辦通知為準。', '回程 10:30 從住宿出發，約 11:30 前到機場；要退稅的人不要再晚。'],
+        tips: ['時間皆為當地時間，曼谷比台灣慢 1 小時。', '電子機票已經發在群組。', '去程沒有統一集合：自己抓好到桃園機場的時間，掛行李的時間也要算進去（主辦 12/9 通知）。一般建議起飛前 2.5–3 小時到，也就是 19:30–20:00。', '回程 12/16 是泰國特別公休日，主辦會多留交通時間；從住宿出發的時間以主辦通知為準（原規劃 10:30）。'],
         links: [['CI837 班機動態', 'https://www.flightaware.com/live/flight/CAL837'], ['CI832 班機動態', 'https://www.flightaware.com/live/flight/CAL832']]},
-      {id: 'bkk', title: '蘇凡納布機場 BKK', facts: [['從 Ratchada 搭車', '不塞車推估 40–60 分鐘；尖峰（07:00–09:30、16:00–19:00）可能加倍'], ['大眾運輸', 'MRT 轉機場快線約 35–50 分鐘（帶行李較辛苦）'], ['建議', '起飛前 3–4 小時從住宿出發'], ['計程車', '機場排班跳表車另加 50 泰銖機場費與過路費']], tips: ['要退稅的人再多抓 30 分鐘。', '回程 12/16 班機 14:05 起飛，10:30 從住宿出發。', '去程 12/12 凌晨 01:35 抵達，深夜的包車請事先訂好。']}
+      {id: 'bkk', title: '蘇凡納布機場 BKK', facts: [['從 Ratchada 搭車', '不塞車推估 40–60 分鐘；尖峰（07:00–09:30、16:00–19:00）可能加倍'], ['大眾運輸', 'MRT 轉機場快線約 35–50 分鐘（帶行李較辛苦）'], ['建議', '起飛前 3–4 小時從住宿出發'], ['計程車', '機場排班跳表車另加 50 泰銖機場費與過路費']], tips: ['要退稅的人再多抓 30 分鐘。', '回程 12/16 班機 14:05 起飛；這天是泰國特別公休日，出發時間以主辦通知為準（原規劃 10:30）。', '去程 12/12 凌晨 01:35 抵達，包車主辦已經訂好（3 台車，上車前確認車牌）。']}
     ]}
   ],
 
   info: [
     {id: 'before', title: '入境與出發前', cards: [
-      {id: 'entry', title: '入境泰國', facts: [['簽證', '台灣護照免簽 30 天（2026/9/15 起由 60 天改為 30 天）'], ['護照', '效期 6 個月以上'], ['TDAC', '所有外國旅客必填、免費；出國前 72 小時內線上填，入境時出示系統確認信'], ['財力抽查', '入境可能抽查，身上需有新臺幣 20,000 或等值貨幣的現金']], warn: 'TDAC 只在官方網站 tdac.immigration.go.th 填寫，搜尋結果裡收費的都是代辦或仿冒網站。', links: [['TDAC 官方網站', 'https://tdac.immigration.go.th/arrival-card/#/home'], ['泰國觀光局入境說明', 'https://www.tattpe.org.tw/HowToGo.html']]},
-      {id: 'weather', title: '12 月中天氣', facts: [['曼谷', '約 21–32°C，乾季、少雨'], ['沙美島', '約 24–30°C，海水約 28°C'], ['日出／日落', '約 06:30／17:50（曼谷與沙美島差不多）'], ['穿著', '短袖、透氣長褲或長裙；寺廟那天要遮肩遮膝']], tips: ['白天熱、百貨與捷運冷氣強，帶一件薄外套。', '防曬、帽子、太陽眼鏡必備。', '天黑得早：想看夕陽 17:15 前就要到位。'], warn: '氣溫是歷年 12 月平均，出發前幾天請再看天氣預報。'},
+      {id: 'entry', title: '入境泰國', facts: [['簽證', '台灣護照免簽 30 天（2026/9/15 起由 60 天改為 30 天）'], ['護照', '效期 6 個月以上'], ['TDAC', '所有外國旅客必填、免費；抵達泰國前 3 天內線上填（這趟 12/12 抵達，12/9 起可以填），入境時出示系統確認信'], ['財力抽查', '入境時海關會隨機抽查；每人至少帶 2 萬泰銖或等值外幣現金（主辦 12/9 通知）']], warn: 'TDAC 只在官方網站 tdac.immigration.go.th 填寫，搜尋結果裡收費的都是代辦或仿冒網站。', links: [['TDAC 官方網站', 'https://tdac.immigration.go.th/arrival-card/#/home'], ['泰國觀光局入境說明', 'https://www.tattpe.org.tw/HowToGo.html']]},
+      {id: 'weather', title: '天氣', sub: '主辦 12/9 通知', facts: [['氣溫', '很熱：白天大約 33–35°C，晚上也有 25–26°C 左右'], ['下雨', '可能會有陣雨，不會整天下；帶把傘，也可以拿來遮太陽'], ['沙美島', '海水約 28°C'], ['日出／日落', '約 06:30／17:50（曼谷與沙美島差不多）'], ['穿著', '短袖、透氣長褲或長裙；去寺廟要遮肩遮膝']], tips: ['記得多喝水、做好防曬；帽子、太陽眼鏡必備。', '白天熱、百貨與捷運冷氣強，帶一件薄外套。', '天黑得早：想看夕陽 17:15 前就要到位。'], warn: '出發前和當天請再看一次天氣預報。'},
       {id: 'power', title: '電壓與插座', paras: ['220V／50Hz。台灣兩扁腳插頭通常可以直接插，但電器本身要支援 220V（手機、筆電充電器一般都支援；吹風機、離子夾要看標示）。']}
     ]},
     {id: 'arrive', title: '落地曼谷流程', checklist: [
@@ -278,19 +305,20 @@ window.GUIDE = {
       {id: 'arr-2', text: '跟著 Immigration 指標走到入境審查，排外國護照櫃台；出示護照與 TDAC，可能被問住宿、回程機票與現金'},
       {id: 'arr-3', text: '領行李：看螢幕找 CI837 的行李轉盤，確認件數'},
       {id: 'arr-4', text: '海關：沒有要申報的東西走綠色通道'},
-      {id: 'arr-5', text: '出關後在入境大廳（2 樓）換泰銖：沙美島幾乎都付現金，建議每人先換 3,000 泰銖以上，其餘回曼谷再換'},
+      {id: 'arr-5', text: '出關後在入境大廳（2 樓）可以換泰銖：沙美島幾乎都付現金，渡輪和有些店家只收泰銖，身上泰銖不夠的先換一些，其餘回曼谷再換'},
       {id: 'arr-6', text: '上網：開啟 eSIM，或在入境大廳電信櫃台買 SIM；確認連得上再離開'},
-      {id: 'arr-7', text: '找包車司機：集合門號與司機聯絡方式以車行通知為準，在大廳內等、不要跟攬客的人走'},
-      {id: 'arr-8', text: '上車前：點人數、點行李件數，上廁所、買水'},
-      {id: 'arr-9', text: '上車後：把 Ao Prao Pier 的泰文（工具 › 給司機看）拿給司機確認目的地'}
+      {id: 'arr-7', text: '找淘泰朗的包車司機：全團分 3 台車，集合地點與車牌以群組通知為準；在大廳內等、不要跟攬客的人走'},
+      {id: 'arr-8', text: '上車前：先確認車牌，再點人數、點行李件數，上廁所、買水'},
+      {id: 'arr-9', text: '上車後：跟司機確認目的地是 Ban Phe 的碼頭，不是飯店（工具 › 給司機看 › Ban Phe 碼頭）；包船在哪個碼頭上船以主辦通知為準'}
     ]},
     {id: 'money', title: '錢與通訊', cards: [
-      {id: 'cash', title: '匯率與現金', facts: [['匯率', '1 泰銖約 0.96–0.99 新台幣（2026 年 11 月初中價）'], ['心算', '泰銖價格幾乎等於台幣價格']], tips: ['寺廟門票、渡船、雙條車、國家公園門票、夜市都收現金。', '市區換匯所匯率通常比機場好；Central Rama 9 就有。', '百貨、餐廳、MRT 可刷卡。']},
+      {id: 'cash', title: '匯率與現金', facts: [['匯率', '1 泰銖約 0.96–0.99 新台幣（2026 年 11 月初中價）'], ['心算', '泰銖價格幾乎等於台幣價格']], tips: ['入境時每人至少帶 2 萬泰銖或等值外幣現金，海關會隨機抽查（主辦 12/9 通知）。', '寺廟門票、渡船、雙條車、國家公園門票、夜市都收現金；渡輪和有些店家只收泰銖。', '市區換匯所匯率通常比機場好；Central Rama 9 就有。', '百貨、餐廳、MRT 可刷卡。']},
       {id: 'tip', title: '小費', paras: ['不是強制。餐廳帳單沒有服務費時留零錢或約一成；按摩每人 50–100 泰銖；行李員、司機 20–50 泰銖。']},
       {id: 'vat', title: 'VAT 退稅', facts: [['門檻', '同一家店、同一天滿 2,000 泰銖'], ['店內', '出示護照，索取 P.P.10 表單與稅務發票'], ['機場（未滿 20,000 泰銖）', '不用海關蓋章，過移民關後到 VAT Refund 辦公室領款'], ['機場（滿 20,000 泰銖）', '報到前先到海關檢查櫃台驗貨蓋章'], ['領款', '30,000 泰銖以內可領現金']], tips: ['購買後 60 天內離境才能退。', '要驗貨的商品不要先託運。'], links: [['機場官方說明', 'https://suvarnabhumi.airportthai.co.th/service/facility/detail/43']]}
     ]},
     {id: 'rules', title: '規定與禮儀', cards: [
-      {id: 'temple', title: '寺廟服裝與禮儀', list: ['遮肩、遮膝：不穿無袖、短褲、短裙、破褲。', '進殿脫鞋，穿好穿脫的鞋和襪子。', '不要用腳指向佛像，女性不碰觸僧侶。', '玉佛寺殿內不可拍照。', '12/13 一整天都在寺廟，出門就穿對，不用現場租借。']},
+      {id: 'temple', title: '寺廟服裝與禮儀', list: ['遮肩、遮膝：不穿無袖、短褲、短裙、破褲。', '泰國國喪期間，去寺廟這類地方建議穿素一點（主辦 12/9 通知）。', '12/14 早上和 12/15 有寺廟行程：出門就穿對，或帶件外套、長裙套著。12/14 只有早上有服裝規定。', '進殿脫鞋，穿好穿脫的鞋和襪子。', '不要用腳指向佛像，女性不碰觸僧侶。', '玉佛寺殿內不可拍照。']},
+      {id: 'dinner', title: '12/15 晚餐服裝', sub: '主辦 12/9 通知', list: ['不能穿短褲、運動褲、海灘裝。', '不能穿夾腳拖。', '入場可能會查證件，記得帶護照。', '背包不要帶太大的。']},
       {id: 'alcohol', title: '酒類', facts: [['販售時段', '11:00–24:00（下午禁售已於 2026/5/29 取消）'], ['年齡', '20 歲以上']], tips: ['午夜後商店不賣酒。', '佛教節日與選舉日全國禁售；寺廟、公園內禁止飲酒。']},
       {id: 'vape', title: '電子菸與大麻', list: ['電子菸在泰國全面違法，攜帶入境、持有都會被罰，請不要帶。', '大麻自 2025 年 6 月起僅限醫療用途，購買需處方；公共場所吸食會被罰。', '任何大麻製品帶回台灣都是違法的，包含零食、飲料。'], warn: '買零食、飲料時留意包裝上的大麻葉圖案。'}
     ]},
@@ -314,14 +342,18 @@ window.GUIDE = {
         ['去這裡', 'ไปที่นี่', 'pai thi-ni']]}}
     ]},
     {id: 'packing', title: '行李清單', checklist: [
-      {id: 'pack-passport', text: '護照（效期 6 個月以上）、TDAC 填寫完成畫面'},
-      {id: 'pack-cash', text: '泰銖現金與一張感應信用卡（MRT 可直接刷）'},
+      {id: 'pack-passport', text: '護照（效期 6 個月以上；上機捷或計程車前再確認一次）、TDAC 填寫完成畫面'},
+      {id: 'pack-cash', text: '每人至少 2 萬泰銖或等值外幣現金（入境抽查；渡輪和有些店家只收泰銖），再帶一張感應信用卡（MRT 可直接刷）'},
       {id: 'pack-sim', text: '上網：eSIM 或 SIM 卡，出發前先開通測試'},
+      {id: 'pack-insurance', text: '旅平險：出發前保好'},
       {id: 'pack-apps', text: '手機裝好 Grab、Bolt、Google 地圖（先下載曼谷與沙美島離線地圖）'},
-      {id: 'pack-temple', text: '寺廟用：有袖上衣、過膝長褲或長裙、好穿脫的鞋'},
+      {id: 'pack-temple', text: '寺廟用（12/14 早上、12/15）：有袖上衣、過膝長褲或長裙，顏色素一點；或帶件外套、長裙套著'},
+      {id: 'pack-dinner', text: '12/15 晚餐：不能穿短褲、運動褲、海灘裝、夾腳拖；包包帶小一點的'},
       {id: 'pack-beach', text: '海島用：泳衣、防曬、帽子、太陽眼鏡、拖鞋、防水袋'},
+      {id: 'pack-umbrella', text: '雨傘：可能有陣雨，也可以遮太陽'},
       {id: 'pack-jacket', text: '薄外套（百貨、捷運、包車冷氣很強）'},
-      {id: 'pack-meds', text: '常備藥：腸胃藥、止痛藥、暈船藥、防蚊液'},
+      {id: 'pack-meds', text: '個人藥品與常備藥：腸胃藥、止痛藥、暈船藥、防蚊液'},
+      {id: 'pack-toiletries', text: '盥洗用品：兩間住宿在 Booking 都顯示免費提供，習慣用自己的再帶'},
       {id: 'pack-charger', text: '充電器、行動電源（放隨身行李，不可託運）'},
       {id: 'pack-novape', text: '不要帶電子菸'}
     ]}
