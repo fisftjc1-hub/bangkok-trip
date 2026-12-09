@@ -22,6 +22,8 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 /* ---- Hero ---- */
 .hero{position:relative;isolation:isolate;display:block;width:100vw;min-height:clamp(620px,96svh,940px);margin:calc(-1*(var(--header-h) + var(--guide-pad))) 0 0 calc(50% - 50vw);padding:0;border-radius:0;gap:0;overflow:hidden;color:#fff;background:var(--sky1);--p:0}
 .scene{position:absolute;left:0;top:0;width:100%;height:calc(100% + 64px);z-index:0;display:block}
+/* The picture gets a layer of its own, so redrawing it does not redraw the title and controls above it. */
+.hero>.scene{will-change:transform}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(180deg,#0000,#0000002e);z-index:1;pointer-events:none}
 .hero-text{position:relative;z-index:2;display:grid;justify-items:center;gap:12px;text-align:center;padding:calc(var(--header-h) + clamp(16px,5svh,70px)) 20px 0;text-shadow:0 2px 22px #00000061;transform:translate(calc(var(--mx,0)*12px),calc(var(--p)*-80px));opacity:calc(1 - var(--p)*1.9);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .hero-kicker{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.5em;text-indent:.5em;opacity:.9;animation:rise .9s .05s both}
@@ -42,7 +44,7 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .sc-moon{transform:translate(var(--moon-x,0px),var(--moon-y,0px));opacity:var(--moon-o,0)}
 .sc-sun{transform:translate(var(--sun-x,0px),var(--sun-y,0px)) scale(var(--sun-s,1));transform-origin:720px 640px}
 .sc-disc{fill:var(--disc)}
-.sc-clouds{fill:var(--cloud);opacity:var(--cloudO);filter:blur(7px);animation:clouds 90s linear infinite alternate}
+.sc-clouds{fill:var(--cloud);opacity:var(--cloudO);animation:clouds 90s linear infinite alternate}
 .sc-plane{fill:#fff;opacity:.92;animation:fly 48s linear infinite}
 .sc-far{fill:var(--sil);opacity:var(--far);transform:translate(calc(var(--mx,0)*-9px),calc(var(--p)*46px))}
 .sc-hills{opacity:.55}
@@ -305,3 +307,5 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
   .banner{min-height:132px;margin-bottom:14px}.banner h2{font-size:27px}
   .day-head{min-height:172px;margin-bottom:16px}
 }
+/* Phones and tablets: frosted glass over a picture that changes every frame is costly in Safari. */
+@media(hover:none) and (pointer:coarse){.hero-count,.hero-time,.at-hero .search input{-webkit-backdrop-filter:none;backdrop-filter:none}.hero-time{background:#0b103075}.hero-count{background:#ffffff30}}

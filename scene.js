@@ -20,6 +20,9 @@
   }
 
   let uid = 0;
+  // Phones and tablets: Safari on iOS draws SVG filters on the processor, every frame, so the rippling
+  // reflection alone could stall the whole scene. There the reflection is drawn without the ripple.
+  const touch = matchMedia('(hover:none) and (pointer:coarse)').matches;
   // opts.lite: lighter version for banners; opts.box / opts.align: crop to a part of the scene.
   function build(opts = {}) {
     let stars = '', windows = '', glints = '', meteors = '';
@@ -50,23 +53,27 @@
       '<linearGradient id="sc-tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<linearGradient id="sc-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>' +
       '<linearGradient id="sc-trail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      (touch ? '<linearGradient id="sc-veil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1);stop-opacity:.1"/><stop offset=".75" style="stop-color:var(--sea-veil)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>' : '') +
       '<linearGradient id="sc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
       '<mask id="sc-reflectmask" maskUnits="userSpaceOnUse" x="0" y="' + HORIZON + '" width="1440" height="260"><rect x="0" y="' + HORIZON + '" width="1440" height="260" fill="url(#sc-fade)"/></mask>' +
       '<mask id="sc-crescent" maskUnits="userSpaceOnUse" x="600" y="520" width="240" height="240"><rect x="600" y="520" width="240" height="240" fill="#fff"/><circle cx="742" cy="626" r="40"/></mask>' +
-      '<filter id="sc-ripple" filterUnits="userSpaceOnUse" x="0" y="' + (HORIZON - 10) + '" width="1440" height="280"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="16s" values="0.006 0.11;0.009 0.15;0.006 0.11" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></defs>' +
+      '<radialGradient id="sc-cloud"><stop offset="0" style="stop-color:var(--cloud)"/><stop offset=".55" style="stop-color:var(--cloud);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--cloud);stop-opacity:0"/></radialGradient>' +
+      (opts.lite || touch ? '' : '<filter id="sc-ripple" filterUnits="userSpaceOnUse" x="0" y="' + (HORIZON - 10) + '" width="1440" height="280"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="16s" values="0.006 0.11;0.009 0.15;0.006 0.11" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter>') + '</defs>' +
       '<rect x="0" y="-400" width="1440" height="' + (HORIZON + 402) + '" fill="url(#sc-sky)"/>' +
       '<g class="sc-stars">' + stars + '</g>' +
       '<g class="sc-meteors">' + meteors + '</g>' +
       '<g class="sc-sunwrap"><g class="sc-moon"><circle cx="720" cy="' + HORIZON + '" r="210" fill="url(#sc-moonglow)"/><circle cx="720" cy="' + HORIZON + '" r="46" fill="#f6f2e2" mask="url(#sc-crescent)"/></g>' +
       '<g class="sc-sun"><circle cx="720" cy="' + HORIZON + '" r="330" fill="url(#sc-glow)"/><circle cx="720" cy="' + HORIZON + '" r="62" class="sc-disc"/></g></g>' +
-      '<g class="sc-clouds"><ellipse cx="300" cy="300" rx="190" ry="16"/><ellipse cx="420" cy="322" rx="130" ry="11"/><ellipse cx="1090" cy="250" rx="220" ry="15"/><ellipse cx="980" cy="272" rx="120" ry="10"/><ellipse cx="700" cy="420" rx="260" ry="12"/></g>' +
+      '<g class="sc-clouds">' + [[300, 300, 190, 16], [420, 322, 130, 11], [1090, 250, 220, 15], [980, 272, 120, 10], [700, 420, 260, 12]].map(([cx, cy, rx, ry]) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (rx + 16) + '" ry="' + (ry + 12) + '" fill="url(#sc-cloud)"/>').join('') + '</g>' +
       '<g class="sc-plane"><rect x="62" y="-3" width="230" height="2.4" fill="url(#sc-trail)"/><path d="M0 0c8-3 30-4 44-3l10-9h4l-5 10 8 1 4-4h3l-2 6c-1 2-3 3-6 3H6C2 4-2 2 0 0z"/><path d="M22 2l-8 10h4l12-9z"/></g>' +
       '<g class="sc-far"><path class="sc-hills" d="M-50,' + HORIZON + 'V612H0C90,596 170,604 260,590C360,574 430,600 520,606C640,614 700,628 760,632C900,624 1010,604 1120,598C1250,592 1340,606 1440,600H1490V' + HORIZON + 'Z"/>' +
       '<g class="sc-city">' + city + '</g><g class="sc-windows">' + windows + '</g></g>' +
       '<g class="sc-mid">' + temple + '</g>' +
       '<rect x="0" y="' + HORIZON + '" width="1440" height="260" fill="url(#sc-sea)"/>' +
-      // Mirror image of the land in the water, wobbled by a turbulence filter.
-      (opts.lite ? '' : '<g mask="url(#sc-reflectmask)"><g class="sc-reflect" filter="url(#sc-ripple)"><g transform="translate(0,' + (HORIZON * 2 + 2) + ') scale(1,-1)"><g class="sc-r-far">' + city + '</g><g class="sc-r-win">' + windows + '</g><g class="sc-r-mid">' + temple + '</g><g class="sc-r-near">' + island + '</g></g></g></g>') +
+      // Mirror image of the land in the water, wobbled by a turbulence filter and faded out with a mask.
+      // On phones and tablets: no filter, and the fade is the water's own colours drawn back over the image
+      // (the same result as the mask, without a second off-screen picture each frame).
+      (opts.lite ? '' : (touch ? '' : '<g mask="url(#sc-reflectmask)">') + '<g class="sc-reflect"' + (touch ? '' : ' filter="url(#sc-ripple)"') + '><g transform="translate(0,' + (HORIZON * 2 + 2) + ') scale(1,-1)"><g class="sc-r-far">' + city + '</g><g class="sc-r-win">' + windows + '</g><g class="sc-r-mid">' + temple + '</g><g class="sc-r-near">' + island + '</g></g></g>' + (touch ? '<rect x="0" y="' + HORIZON + '" width="1440" height="260" fill="url(#sc-veil)"/>' : '</g>')) +
       '<g class="sc-glints">' + glints + '</g>' +
       '<g class="sc-near">' + island + '</g>' +
       '<path class="sc-wave w1" d="' + wave(HORIZON + 40, 7, 240) + '"/><path class="sc-wave w2" d="' + wave(HORIZON + 100, 10, 360) + '"/><path class="sc-wave w3" d="' + wave(HORIZON + 170, 14, 480) + '"/>' +
@@ -92,15 +99,21 @@
   for (const [, key] of KEYS) for (const name of Object.keys(key)) if (typeof key[name] === 'string') key['$' + name] = rgb(key[name]);
   const SUNRISE = 6.15, SUNSET = 18.05, MOONRISE = 18.5, MOONSET = 5.8;
 
+  // The values go on the picture (the svg), not on the element that holds it: written on the holder,
+  // every change also restyled and repainted the title and controls drawn over the picture.
+  const pictures = new WeakMap();
   function apply(node, hour) {
+    let style = pictures.get(node);
+    if (!style) { style = (node.querySelector('.scene') || node).style; pictures.set(node, style); }
     const h = ((hour % 24) + 24) % 24;
     let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= h) i++;
-    const [h0, a] = KEYS[i], [h1, b] = KEYS[i + 1], t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0))), style = node.style;
+    const [h0, a] = KEYS[i], [h1, b] = KEYS[i + 1], t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0)));
     for (const name of Object.keys(a)) {
       if (name[0] === '$') continue;
       if (typeof a[name] === 'number') style.setProperty('--' + name, (a[name] + (b[name] - a[name]) * t).toFixed(3));
       else { const x = a['$' + name], y = b['$' + name]; style.setProperty('--' + name, 'rgb(' + x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',') + ')'); }
     }
+    if (touch) { const now = name => a['$' + name].map((v, k) => v + (b['$' + name][k] - v) * t), s1 = now('sea1'), s2 = now('sea2'); style.setProperty('--sea-veil', 'rgb(' + s1.map((v, k) => Math.round(v + (s2[k] - v) * .75)).join(',') + ')'); }
     // Sun: rises behind the island, sets behind Wat Arun.
     const s = (h - SUNRISE) / (SUNSET - SUNRISE), sunUp = s > -.06 && s < 1.06, arc = Math.sin(Math.PI * Math.min(1, Math.max(0, s)));
     const sx = -220 + 400 * s, sy = sunUp ? -Math.pow(arc, .7) * 520 + (s < 0 || s > 1 ? 90 : 14) : 260;
@@ -112,7 +125,8 @@
     style.setProperty('--glint-x', (day ? sx : mx).toFixed(1) + 'px');
     style.setProperty('--glint-o', (day ? .3 + .6 * (1 - arc) : .45 * moonO).toFixed(3));
     const sky = h < 5 || h >= 18.7 ? 'night' : h < 7 ? 'dawn' : h < 16.4 ? 'day' : 'sunset';
-    if (node.dataset.sky !== sky) node.dataset.sky = sky;
+    // The holder's own background colour only shows behind the picture: update it when the part of the day changes.
+    if (node.dataset.sky !== sky) { node.dataset.sky = sky; for (const name of ['--sky1', '--sky2']) node.style.setProperty(name, style.getPropertyValue(name)); }
   }
 
   window.TripScene = {

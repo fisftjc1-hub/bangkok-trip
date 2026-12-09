@@ -234,9 +234,14 @@
     // A finger moves in steps (a quick swipe covers an hour or more per screen refresh), so the sky
     // closes a share of the remaining gap on every frame and keeps moving until it has caught up.
     let drag=0,goal=0,last;
+    // ?perf in the address shows how long each frame took while the sky followed the slider, measured on this device.
+    const meter=new URLSearchParams(location.search).has('perf')?el('div','perf-meter'):null;let times=[],stopped=0;
+    if(meter){meter.style.cssText='position:absolute;z-index:4;left:16px;right:16px;bottom:182px;padding:8px 12px;border-radius:10px;background:#000c;color:#fff;font:13px/1.5 ui-monospace,monospace;text-align:center;pointer-events:none';meter.textContent=((document.querySelector('script[src*="guide-app"]')||{}).src||'').split('v=')[1]+' · 拖一下太陽';hero.append(meter);}
+    const report=()=>{if(times.length<5)return;const sum=times.reduce((x,y)=>x+y,0),slow=times.filter(x=>x>20).length;meter.textContent=times.length+' 幀 · 平均 '+(sum/times.length).toFixed(1)+' ms · 最慢 '+Math.max(...times).toFixed(0)+' ms · 超過 20 ms 的 '+Math.round(slow/times.length*100)+'%';};
     const follow=now=>{
+      if(meter){if(last===undefined){if(now-stopped>800)times=[];}else times.push(now-last);}
       const gap=goal-shown,dt=last===undefined?16:Math.min(64,Math.max(0,now-last));last=now;
-      if(Math.abs(gap)<1/90){shown=goal;drag=0;}
+      if(Math.abs(gap)<1/90){shown=goal;drag=0;if(meter){stopped=now;report();}}
       else{shown+=gap*(1-Math.exp(-dt/85));drag=requestAnimationFrame(follow);}
       window.TripScene.apply(hero,shown);
     };
