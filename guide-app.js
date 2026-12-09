@@ -177,7 +177,7 @@
   function stayCard(stay,compact){
     const box=el('article','card');box.id='stay-'+stay.id;
     if(!compact&&stayScenes[stay.id]){const pic=el('div','stay-art');art(pic,...stayScenes[stay.id]);box.append(pic);}
-    box.append(el('p','kicker',stay.when+' · '+stay.who),el('h3','',stay.name));
+    box.append(el('p','kicker',[stay.when,stay.who].filter(Boolean).join(' · ')),el('h3','',stay.name));
     if(stay.zh)box.append(el('p','sub',stay.zh));
     const rows=[];
     if(stay.address)rows.push(['地址',stay.address]);
@@ -619,12 +619,12 @@
       actions.append(link('今天全部行程','#plan/'+todayDay.id,'btn'));
     } else if(diff===0){
       box.append(el('p','kicker','今天・出發日'),el('h3','now-title','今晚出發'));
-      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','行程表寫 20:00 在第一航廈 Check-in 櫃台集合；掛行李的時間也要算進去'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），03:00 搭包車到 Ban Phe 碼頭']]));
+      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','直接約在登機門；報到、掛行李、安檢的時間自己抓'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），03:00 搭包車到 Ban Phe 碼頭']]));
       actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行前通知','#home/briefing','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else if(diff>0){
       const left=todoItems.filter(item=>!checks[item.id]).length,wait=dayNumber(guide.trip.tdacOpen)-dayNumber(today);
       box.append(el('p','kicker','出發前'),el('h3','now-title','出發前準備'));
-      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；行程表寫 20:00 在 Check-in 櫃台集合'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
+      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；直接約在登機門'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
       if(wait<=0)actions.append(link('填 TDAC ↗','https://tdac.immigration.go.th/arrival-card/#/home','btn primary'));
       actions.append(link('行前通知','#home/briefing','btn'),link('出發前檢查','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else {box.hidden=true;return;}

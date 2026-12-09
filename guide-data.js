@@ -14,7 +14,7 @@ window.GUIDE = {
   // Organiser's pre-departure briefing of 2026-12-09. Day-specific items live on each day (alertTitle / alerts).
   briefing: {date: '2026-12-09', source: '主辦 12/9 行前通知',
     head: [
-      {when: '12/11（五）', title: '出發：20:00 前到桃園第一航廈', href: '#move/flights', lines: ['CI837，22:30 桃園第一航廈起飛；電子機票已經發在群組。', '行程表寫 20:00 在第一航廈的 Check-in 櫃台集合；12/9 通知說的是各自抓時間到機場，掛行李的時間也要算進去。20:00 前到就兩邊都符合。', '行程表：起飛前 3 小時也可以在機場捷運的台北車站或新北產業園區站領機票、託運行李。', '記得先填入境卡 TDAC。']},
+      {when: '12/11（五）', title: '出發：22:30 的班機，直接約登機門', href: '#move/flights', lines: ['CI837，22:30 桃園第一航廈起飛；電子機票已經發在群組。', '不統一在櫃台集合，直接約在登機門；各自抓時間到機場，報到、掛行李、安檢和出境的時間都要算進去。', '行程表：起飛前 3 小時也可以在機場捷運的台北車站或新北產業園區站領機票、託運行李。', '記得先填入境卡 TDAC。']},
       {when: '必帶', title: '護照、現金、雨傘', href: '#info/packing', lines: ['護照最重要：上機捷或計程車前再確認一次。', '每人至少 2 萬泰銖或等值外幣現金：入境時海關會隨機抽查，搭渡輪和有些店家也只收泰銖。', 'eSIM、旅平險、個人藥品、防曬，有需要的先準備。', '雨傘：可能會有陣雨（不會整天下），也可以拿來遮太陽。', '兩間住宿在 Booking 都顯示提供免費盥洗用品，習慣用自己的也可以帶。']}
     ],
     tail: [
@@ -77,7 +77,7 @@ window.GUIDE = {
     {
       id: 'seaqueen', mapPlace: 'seaqueen', island: true, via: 'banphe',
       name: 'SEAQUEEN The Pool, Koh Samed', short: 'SEAQUEEN The Pool', zh: '沙美島・Na Dan 碼頭附近',
-      when: '12/12 · 1 晚', who: '部分成員',
+      when: '12/12 · 1 晚',
       query: 'SEAQUEEN The Pool Koh Samed', lat: 12.5738074, lng: 101.464078,
       address: 'No. 8, Na Dan Pier, Koh Samet, Phe, Rayong 21160（Na Dan 碼頭旁，Sai Kaew Beach 約 750 m）',
       addressTh: 'เลขที่ 8 ท่าเรือหน้าด่าน เกาะเสม็ด ตำบลเพ เมือง ระยอง 21160',
@@ -108,7 +108,7 @@ window.GUIDE = {
     nadan: {thai: 'ท่าเรือหน้าด่าน เกาะเสม็ด', short: 'Na Dan 碼頭', noTransit: true, brief: '12/12 07:30 在這裡下船；12/13 11:00 在這裡上船',
       facts: [['12/12', '07:30 下船，到飯店辦入住或寄放行李（行程表）'], ['12/13', '11:00–11:20 搭船回 Ban Phe，船程 15–20 分鐘（行程表）'], ['到 Baan Ploy Sea', '約 1 km；行程表寫「走路?」，還沒確定。碼頭口有雙條車'], ['公船（參考）', '往 Ban Phe 約 08:00–18:00，末班時間各來源不一']],
       tips: ['碼頭附近可租機車（每日約 400 泰銖起）、搭雙條車。', '國家公園售票處在碼頭往 Sai Kaew 的路上。'], keywords: '碼頭 船 包船'},
-    seaqueen: {name: 'SEAQUEEN The Pool（部分成員住宿）', query: 'SEAQUEEN The Pool Koh Samed', noTransit: true, brief: 'Na Dan 碼頭旁，14:00 起入住',
+    seaqueen: {name: 'SEAQUEEN The Pool（住宿）', query: 'SEAQUEEN The Pool Koh Samed', noTransit: true, brief: 'Na Dan 碼頭旁，14:00 起入住',
       paras: ['離碼頭直線約 150 m，下船後可先放行李。到 Baan Ploy Sea 直線約 0.8 km。'], links: [['住宿詳情', '#stay/seaqueen']]},
     baanploy: {name: 'Baan Ploy Sea（今晚住宿）', query: 'Baan Ploy Sea Koh Samet', noTransit: true, brief: '北岸 Ao Noi Na；早上先寄放行李，15:00 入住',
       paras: ['全團住宿。行程表排 07:30–08:00 從碼頭過來，辦入住或寄放行李；官方入住時間是 15:00，早到能不能先進房以飯店為準。', '17:30–20:00 的晚餐在 Baan Ploy Samed，Booking 把它列為這間飯店的附設餐廳。SEAQUEEN The Pool 在 Na Dan 碼頭旁，兩邊直線約 0.8 km。'], links: [['住宿詳情', '#stay/baanploy']]},
@@ -270,7 +270,7 @@ window.GUIDE = {
     {id: 'todo-passport', text: '護照效期 6 個月以上；上機捷或計程車前再確認一次有帶'},
     {id: 'todo-cash', text: '每人至少 2 萬泰銖或等值外幣現金（入境抽查；渡輪和有些店家只收泰銖）'},
     {id: 'todo-ticket', text: '在群組找到自己的電子機票'},
-    {id: 'todo-airport', text: '算好自己到桃園機場的時間：行程表寫 20:00 在第一航廈 Check-in 櫃台集合（CI837 22:30 起飛）'},
+    {id: 'todo-airport', text: '算好自己到桃園機場的時間：直接約在登機門，報到、掛行李、安檢都要自己抓時間（CI837 22:30 起飛）'},
     {id: 'todo-apps', text: '手機先裝好 Grab、Bolt 並註冊（實用資訊 › 建議先下載的 App 有下載連結）；Google 地圖先下載曼谷和沙美島的離線地圖'},
     {id: 'todo-prep', text: 'eSIM、旅平險、個人藥品、防曬、雨傘'},
     {id: 'todo-clothes', text: '衣服：12/14 早上（臥佛寺、鄭王廟）和 12/15（金佛寺）要遮肩遮膝、穿素一點；12/15 晚餐（Lamaya）不能穿短褲、運動褲、海灘裝、夾腳拖'},
@@ -319,7 +319,7 @@ window.GUIDE = {
       {id: 'flights', title: '班機', sub: '中華航空・桃園 TPE 第一航廈 ↔ 蘇凡納布 BKK',
         boards: [{title: 'FLIGHTS・中華航空', rows: [['22:30', 'CI837 → 曼谷 BKK', '12/11 桃園 T1'], ['14:05', 'CI832 → 桃園 TPE', '12/16 BKK']]}],
         facts: [['去程 CI837', '12/11（五）22:30 桃園起飛 → 12/12（六）01:35 抵達曼谷'], ['回程 CI832', '12/16（三）14:05 曼谷起飛 → 18:40 抵達桃園']],
-        tips: ['時間皆為當地時間，曼谷比台灣慢 1 小時。', '班表在 2026/12/9 對過：CI837 22:30／01:35（Trip.com）、CI832 14:05／18:40（Trip.com、FlightStats），都是當週每天的表定時間；出發當天再看一次班機動態。', '電子機票已經發在群組。', '去程：行程表寫 20:00 在桃園機場第一航廈的 Check-in 櫃台集合；12/9 通知說的是各自抓時間到機場，掛行李的時間也要算進去。20:00 前到就兩邊都符合。', '行程表：起飛前 3 小時也可以在機場捷運的台北車站或新北產業園區站領機票、託運行李。', '回程：行程表寫 10:30 起從住宿出發。12/16 是泰國特別公休日，前一天會再確認，可能要更早。'],
+        tips: ['時間皆為當地時間，曼谷比台灣慢 1 小時。', '班表在 2026/12/9 對過：CI837 22:30／01:35（Trip.com）、CI832 14:05／18:40（Trip.com、FlightStats），都是當週每天的表定時間；出發當天再看一次班機動態。', '電子機票已經發在群組。', '去程：不統一在櫃台集合，直接約在登機門；各自抓時間到機場，報到、掛行李、安檢和出境的時間都要算進去。', '行程表：起飛前 3 小時也可以在機場捷運的台北車站或新北產業園區站領機票、託運行李。', '回程：行程表寫 10:30 起從住宿出發。12/16 是泰國特別公休日，前一天會再確認，可能要更早。'],
         links: [['CI837 班機動態', 'https://www.flightaware.com/live/flight/CAL837'], ['CI832 班機動態', 'https://www.flightaware.com/live/flight/CAL832']]},
       {id: 'bkk', title: '蘇凡納布機場 BKK', facts: [['從 Ratchada 搭車', '不塞車推估 40–60 分鐘；尖峰（07:00–09:30、16:00–19:00）可能加倍'], ['大眾運輸', 'MRT 轉機場快線約 35–50 分鐘（帶行李較辛苦）'], ['建議', '起飛前 3–4 小時從住宿出發'], ['計程車', '機場排班跳表車另加 50 泰銖機場費與過路費']], tips: ['要退稅的人再多抓 30 分鐘。', '回程 12/16 班機 14:05 起飛；行程表寫 10:30 起從住宿出發，這天是泰國特別公休日，前一天會再確認。', '去程 12/12 凌晨 01:35 抵達，03:00 搭包車去 Ban Phe（3 台車，上車前確認車牌）。']}
     ]}
