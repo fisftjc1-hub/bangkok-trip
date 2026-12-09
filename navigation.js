@@ -43,7 +43,7 @@
   function loadRoutes(center) {
     if(islandIds.has(center.point.id)) return Promise.resolve({routes:{}});
     const name=center.type+'-'+center.point.id;
-    if(!files.has(name)) files.set(name,fetch('roads/'+name+'.json?v=20261012').then(response=>{
+    if(!files.has(name)) files.set(name,fetch('roads/'+name+'.json?v=20261209').then(response=>{
       if(!response.ok) throw Error('Routes unavailable');return response.json();
     }).catch(error=>{files.delete(name);throw error;}));
     return files.get(name);

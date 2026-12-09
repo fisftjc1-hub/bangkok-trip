@@ -274,6 +274,7 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .hero-off .hero .scene *{animation-play-state:paused!important}
 .brief{margin-top:22px;border-radius:20px}
 .brief-list{display:grid;margin-top:10px}
+.apps{display:grid;margin-top:12px}.app-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;padding:13px 0;border-top:1px solid var(--line)}.app-row:first-child{border-top:0;padding-top:4px}.app-text{display:grid;gap:3px;flex:1 1 220px;min-width:0}.app-text strong{font-size:15px}.app-text span{font-size:13px;color:var(--muted);line-height:1.6}.app-links{display:flex;flex-wrap:wrap;gap:8px}.app-links .btn{min-height:40px}
 .brief-all{position:absolute;top:14px;right:14px;min-height:36px;padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--green);font-size:12.5px;font-weight:650}
 .brief>h3{padding-right:96px}
 .brief-item{border-top:1px solid var(--line)}

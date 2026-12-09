@@ -42,6 +42,8 @@
   const clock=()=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(nowParam||'')?new Date(nowParam+':00+07:00'):new Date();
   const bangkokToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(clock());
   const dayNumber=iso=>Math.round(Date.parse(iso+'T00:00:00Z')/86400000);
+  // Day numbers follow the organiser's sheet, where Day 1 is the departure day (trip.start).
+  const dayNo=day=>dayNumber(day.date)-dayNumber(guide.trip.start)+1;
   const weekday=iso=>'日一二三四五六'[new Date(iso+'T00:00:00Z').getUTCDay()];
   const shortDate=iso=>Number(iso.slice(5,7))+'/'+Number(iso.slice(8,10));
   const today=bangkokToday();
@@ -57,7 +59,7 @@
   // ---- search index ----
   const index=[];
   function register(entry){index.push({...entry,haystack:(entry.title+' '+entry.text).toLowerCase()});}
-  const flatten=card=>[card.sub,card.brief,...(card.paras||[]),...(card.list||[]),...(card.tips||[]),...(card.facts||[]).map(f=>f.join(' ')),...(card.table?card.table.rows.map(r=>r.join(' ')):[]),card.warn,card.thai,card.address,card.addressTh,card.phone].filter(Boolean).join(' ');
+  const flatten=card=>[card.sub,card.brief,...(card.paras||[]),...(card.list||[]),...(card.tips||[]),...(card.facts||[]).map(f=>f.join(' ')),...(card.apps||[]).map(a=>a.name+' '+a.use),...(card.table?card.table.rows.map(r=>r.join(' ')):[]),card.warn,card.thai,card.address,card.addressTh,card.phone].filter(Boolean).join(' ');
 
   // ---- generic blocks ----
   function facts(rows){
@@ -83,6 +85,7 @@
     if(card.facts)into.append(card.calls?calls(card.facts):facts(card.facts));
     for(const data of card.boards||[])into.append(board(data));
     if(card.line)into.append(metro(card.line));
+    if(card.apps){const list=el('div','apps');for(const app of card.apps){const row=el('div','app-row'),text=el('div','app-text'),btns=el('div','app-links');text.append(el('strong','',app.name),el('span','',app.use));btns.append(link('App Store ↗',app.ios,'btn'),link('Google Play ↗',app.android,'btn'));row.append(text,btns);list.append(row);}into.append(list);}
     if(card.list||card.tips){const ul=el('ul');for(const text of [...(card.list||[]),...(card.tips||[])])ul.append(el('li','',text));into.append(ul);}
     if(card.table)into.append(card.flash?flashcards(card.table.rows):table(card.table));
     if(card.warn)into.append(el('p','note',card.warn));
@@ -274,7 +277,7 @@
     [...guide.trip.name].forEach((char,i)=>{const span=el('span','',char);span.setAttribute('aria-hidden','true');span.style.setProperty('--i',i);heading.append(span);});
     const diff=dayNumber(guide.trip.start)-dayNumber(today),count=el('div','hero-count');
     if(diff>0)count.append(el('span','','距離出發'),el('strong','',String(diff)),el('span','','天'));
-    else if(todayDay)count.append(el('span','','今天是'),el('strong','','Day '+(guide.days.indexOf(todayDay)+1)),el('span','',todayDay.title));
+    else if(todayDay)count.append(el('span','','今天是'),el('strong','','Day '+dayNo(todayDay)),el('span','',todayDay.title));
     else if(diff===0)count.append(el('span','','今晚出發'),el('strong','','22:30'),el('span','','桃園第一航廈'));
     else count.append(el('span','','旅程已結束，辛苦了'));
     text.append(el('p','hero-kicker','BANGKOK TRIP'),heading,count);
@@ -296,7 +299,7 @@
     for(const day of guide.days){
       const button=el('button','card day-card'+(day===todayDay?' is-today':''));button.type='button';button.style.setProperty('--day',dayColor(day));
       if(dayIcons[day.id])button.append(icon(dayIcons[day.id]));
-      button.append(el('span','day-no',String(Number(day.date.slice(8)))),el('span','date','12 月・週'+weekday(day.date)+'・DAY '+(guide.days.indexOf(day)+1)),el('strong','',day.title),el('span','',day.brief));
+      button.append(el('span','day-no',String(Number(day.date.slice(8)))),el('span','date','12 月・週'+weekday(day.date)+'・DAY '+dayNo(day)),el('strong','',day.title),el('span','',day.brief));
       button.addEventListener('click',()=>go('plan',day.id));days.append(button);
     }
     view.append(days);
@@ -392,7 +395,7 @@
     view.append(chips);
     for(const day of guide.days){
       const section=el('div','day');section.id='plan-'+day.id;section.dataset.day=day.id;section.style.setProperty('--day',dayColor(day));
-      const head=el('div','day-head');head.dataset.no=String(Number(day.date.slice(8)));if(dayScenes[day.id])art(head,...dayScenes[day.id]);head.append(el('h3','','Day '+(guide.days.indexOf(day)+1)+'｜'+day.title),el('p','',day.summary));if(day.sun)head.append(el('p','sun',day.sun));
+      const head=el('div','day-head');head.dataset.no=String(Number(day.date.slice(8)));if(dayScenes[day.id])art(head,...dayScenes[day.id]);head.append(el('h3','','Day '+dayNo(day)+'｜'+day.title),el('p','',day.summary));if(day.sun)head.append(el('p','sun',day.sun));
       section.append(head);
       if(day.alerts?.length)section.append(alertBox(day));
       const list=el('ol','timeline'),oldList=el('ol','timeline');let number=0,oldNumber=0;
@@ -407,7 +410,7 @@
       }
       if(list.children.length)section.append(list);
       if(day.tips?.length){const tips=el('article','card');tips.append(el('h4','','當天提醒'));const ul=el('ul');for(const tip of day.tips)ul.append(el('li','',tip));tips.append(ul);tips.style.marginTop='14px';section.append(tips);}
-      if(day.pending?.length){const note=el('p','note');note.append(el('strong','','以主辦通知為準：'),document.createTextNode(day.pending.join('、')));section.append(note);}
+      if(day.pending?.length){const note=el('p','note');note.append(el('strong','','還沒確定：'),document.createTextNode(day.pending.join('；')));section.append(note);}
       if(day.stale&&oldList.children.length){
         const fold=el('details','old-plan');fold.append(el('summary','','舊規劃（參考）・'+oldList.children.length+' 站'),el('p','note stale',day.stale),oldList);
         if(day.oldTips?.length){const ul=el('ul','old-tips');for(const tip of day.oldTips)ul.append(el('li','',tip));fold.append(ul);}
@@ -527,7 +530,7 @@
     const chips=el('div','chips');
     for(const n of [20,100,300,500,1000,5000]){const chip=el('button','chip',String(n));chip.type='button';chip.addEventListener('click',()=>{thb.value=String(n);fromThb();});chips.append(chip);}
     const top=el('div','convert-grid'),bottom=el('div','convert-grid');top.append(thbWrap,twdWrap);bottom.append(peopleWrap,rateWrap);
-    box.append(top,chips,bottom,out,el('p','sub','預設匯率是 2026 年 11 月初的中價，實際以換匯或刷卡當下為準。改過的匯率只存在這支裝置。'));
+    box.append(top,chips,bottom,out,el('p','sub','預設匯率是 2026 年 12 月初的中價，實際以換匯或刷卡當下為準。改過的匯率只存在這支裝置。'));
     return box;
   }
 
@@ -578,7 +581,7 @@
     const diff=dayNumber(guide.trip.start)-dayNumber(today),actions=el('div','actions');
     if(todayDay?.stale){
       box.style.setProperty('--day',dayColor(todayDay));
-      box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+(guide.days.indexOf(todayDay)+1)+'｜'+todayDay.title));
+      box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+dayNo(todayDay)+'｜'+todayDay.title));
       box.append(el('h3','now-title',todayDay.alertTitle||todayDay.title));
       if(todayDay.alerts?.length){const ul=el('ul');for(const text of todayDay.alerts)ul.append(el('li','',text));box.append(ul);}
       box.append(el('p','note','今天幾點集合、去哪裡，以主辦在群組發的行程表為準。'));
@@ -590,7 +593,7 @@
     } else if(todayDay){
       const steps=stepsOf(todayDay),found=steps.findIndex(step=>!checks[step.key]),at=found<0?steps.length:found,step=steps[at];
       box.style.setProperty('--day',dayColor(todayDay));
-      box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+(guide.days.indexOf(todayDay)+1)+'｜'+todayDay.title));
+      box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+dayNo(todayDay)+'｜'+todayDay.title));
       if(step){
         box.append(el('p','now-label',(at?'下一站':'第一站')+'　'+(at+1)+'／'+steps.length));
         const heading=el('h3','now-title');if(step.time)heading.append(el('span','step-time',step.time));heading.append(document.createTextNode(step.title));box.append(heading);
@@ -616,12 +619,12 @@
       actions.append(link('今天全部行程','#plan/'+todayDay.id,'btn'));
     } else if(diff===0){
       box.append(el('p','kicker','今天・出發日'),el('h3','now-title','今晚出發'));
-      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','沒有統一集合，自己抓好時間（含掛行李）；一般建議 19:30–20:00 前到'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），之後搭包車到 Ban Phe 碼頭']]));
+      box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','行程表寫 20:00 在第一航廈 Check-in 櫃台集合；掛行李的時間也要算進去'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），03:00 搭包車到 Ban Phe 碼頭']]));
       actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行前通知','#home/briefing','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else if(diff>0){
       const left=todoItems.filter(item=>!checks[item.id]).length,wait=dayNumber(guide.trip.tdacOpen)-dayNumber(today);
       box.append(el('p','kicker','出發前'),el('h3','now-title','出發前準備'));
-      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；各自到機場'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
+      box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；行程表寫 20:00 在 Check-in 櫃台集合'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
       if(wait<=0)actions.append(link('填 TDAC ↗','https://tdac.immigration.go.th/arrival-card/#/home','btn primary'));
       actions.append(link('行前通知','#home/briefing','btn'),link('出發前檢查','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else {box.hidden=true;return;}
