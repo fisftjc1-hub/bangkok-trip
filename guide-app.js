@@ -167,7 +167,7 @@
     const ul=el('ul','checklist');
     for(const item of items){
       const li=el('li'),label=el('label'),input=el('input');input.type='checkbox';input.checked=Boolean(checks[item.id]);
-      input.addEventListener('change',()=>{checks[item.id]=input.checked;try{localStorage.setItem('tripnote-checks',JSON.stringify(checks));}catch(error){}update();});
+      input.addEventListener('change',()=>{checks[item.id]=input.checked;try{localStorage.setItem('tripnote-checks',JSON.stringify(checks));}catch(error){}update();const now=$('home-now');if(now&&!todayDay)renderNow(now);});
       label.append(input,el('span','',item.text));li.append(label);ul.append(li);
     }
     update();wrap.append(count,meter,ul);return wrap;
@@ -234,14 +234,9 @@
     // A finger moves in steps (a quick swipe covers an hour or more per screen refresh), so the sky
     // closes a share of the remaining gap on every frame and keeps moving until it has caught up.
     let drag=0,goal=0,last;
-    // ?perf in the address shows how long each frame took while the sky followed the slider, measured on this device.
-    const meter=new URLSearchParams(location.search).has('perf')?el('div','perf-meter'):null;let times=[],stopped=0;
-    if(meter){meter.style.cssText='position:absolute;z-index:4;left:16px;right:16px;bottom:182px;padding:8px 12px;border-radius:10px;background:#000c;color:#fff;font:13px/1.5 ui-monospace,monospace;text-align:center;pointer-events:none';meter.textContent=((document.querySelector('script[src*="guide-app"]')||{}).src||'').split('v=')[1]+' · 拖一下太陽';hero.append(meter);}
-    const report=()=>{if(times.length<5)return;const sum=times.reduce((x,y)=>x+y,0),slow=times.filter(x=>x>20).length;meter.textContent=times.length+' 幀 · 平均 '+(sum/times.length).toFixed(1)+' ms · 最慢 '+Math.max(...times).toFixed(0)+' ms · 超過 20 ms 的 '+Math.round(slow/times.length*100)+'%';};
     const follow=now=>{
-      if(meter){if(last===undefined){if(now-stopped>800)times=[];}else times.push(now-last);}
       const gap=goal-shown,dt=last===undefined?16:Math.min(64,Math.max(0,now-last));last=now;
-      if(Math.abs(gap)<1/90){shown=goal;drag=0;if(meter){stopped=now;report();}}
+      if(Math.abs(gap)<1/90){shown=goal;drag=0;}
       else{shown+=gap*(1-Math.exp(-dt/85));drag=requestAnimationFrame(follow);}
       window.TripScene.apply(hero,shown);
     };
@@ -412,7 +407,9 @@
     const chips=el('div','day-chips');
     for(const day of guide.days){
       const chip=el('button','day-chip');chip.type='button';chip.dataset.day=day.id;chip.style.setProperty('--day',dayColor(day));
-      chip.append(el('strong','',shortDate(day.date)+'（'+weekday(day.date)+'）'),el('span','',day.title));
+      const date=el('strong','',shortDate(day.date)),name=el('span','chip-name',day.title);
+      date.append(el('i','',weekday(day.date)));name.dataset.short=day.title.split('・')[0];name.setAttribute('aria-label',day.title);
+      chip.append(date,name);
       if(day===todayDay)chip.append(el('span','today-dot','今天'));
       chip.addEventListener('click',()=>go('plan',day.id));chips.append(chip);
     }
@@ -570,7 +567,7 @@
     const list=el('div','tool-list');for(const row of phrases())list.append(item(row[0],row[1],true,()=>showPhrase(row)));box.append(list);
     section('offline','離線與主畫面');
     const tips=el('ul','tool-tips');
-    for(const text of ['這個網站開過一次之後，沒有網路也能看行程、住宿、交通與實用資訊。','地圖底圖、導航與外部連結仍需要網路；出發前請在 Google 地圖下載曼谷與沙美島的離線地圖。','iPhone：用 Safari 開啟，點「分享」→「加入主畫面」。','Android：用 Chrome 開啟，點右上選單 →「加到主畫面」或「安裝應用程式」。','勾選的清單、進度與匯率只存在這支裝置。'])tips.append(el('li','',text));
+    for(const text of ['這個網站開過一次之後，沒有網路也能看行程、住宿、交通與實用資訊。','地圖底圖、導航與外部連結仍需要網路；出發前請在 Google 地圖下載曼谷與沙美島的離線地圖。','iPhone：用 Safari 開啟，點「分享」→「加入主畫面」。','Android：用 Chrome 開啟，點右上選單 →「加到主畫面」或「安裝應用程式」。','勾選的清單與匯率只存在這支裝置。'])tips.append(el('li','',text));
     box.append(tips);
     openSheet('隨身工具',box);
     if(focus)$('tool-'+focus)?.scrollIntoView({block:'start'});
@@ -600,6 +597,22 @@
       return {key:'done-'+day.id+'-'+i,title:p?p.name:step.title,brief:p?p.brief:(step.paras||[])[0],time:step.time,place:p,links:step.links,driver:step.driver,hash:p?'plan/'+day.id+'/'+p.id:'plan/'+day.id};
     }).filter(step=>step.title);
   }
+  // Which step of the day the clock points at: the last one that has started, or the one after a step that has ended.
+  // Steps without a time (most places) are reached with the "next" button.
+  function clockStep(day,steps){
+    const now=liveHour(),date=shortDate(day.date)+' ';let at=0;
+    steps.forEach((step,i)=>{
+      const label=step.time||(step.place&&(step.brief||'').startsWith(date)?step.brief.slice(date.length,date.length+11):'');
+      const m=label.match(/^(?:約 )?(\d\d):(\d\d)(?:[–-](\d\d):(\d\d))?/);
+      if(!m){if(label==='白天'&&now>=9)at=Math.max(at,i);return;}
+      const start=Number(m[1])+Number(m[2])/60,end=m[3]?Number(m[3])+Number(m[4])/60:null;
+      if(/前$/.test(label)){if(now>=start)at=Math.max(at,i+1);return;}   // "11:00 前" is a deadline
+      if(now>=start)at=Math.max(at,i);
+      if(end!==null&&now>=end)at=Math.max(at,i+1);
+    });
+    return at;
+  }
+  let nowShift=0;   // "next" / "back" taps on the card; forgotten when the page is opened again
   function renderNow(box){
     box.replaceChildren();
     const diff=dayNumber(guide.trip.start)-dayNumber(today),actions=el('div','actions');
@@ -615,11 +628,13 @@
       const sleep=stayById(todayDay.sleep);if(sleep)actions.append(link('導航回住宿 ↗',dirUrl(sleep),'btn'));
       actions.append(link('今天的注意事項','#plan/'+todayDay.id,'btn primary'));
     } else if(todayDay){
-      const steps=stepsOf(todayDay),found=steps.findIndex(step=>!checks[step.key]),at=found<0?steps.length:found,step=steps[at];
+      const steps=stepsOf(todayDay),auto=clockStep(todayDay,steps);
+      nowShift=Math.max(-auto,Math.min(steps.length-auto,nowShift));
+      const at=auto+nowShift,step=steps[at];
       box.style.setProperty('--day',dayColor(todayDay));
       box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+dayNo(todayDay)+'｜'+todayDay.title));
       if(step){
-        box.append(el('p','now-label',(at?'下一站':'第一站')+'　'+(at+1)+'／'+steps.length));
+        box.append(el('p','now-label',(nowShift?'第 '+(at+1)+' 段，共 '+steps.length+' 段':'照現在的時間　'+(at+1)+'／'+steps.length)));
         const heading=el('h3','now-title');if(step.time)heading.append(el('span','step-time',step.time));heading.append(document.createTextNode(step.title));box.append(heading);
         if(step.brief)box.append(el('p','',step.brief));
         if(step.place?.facts)box.append(facts(step.place.facts.slice(0,2)));
@@ -628,7 +643,7 @@
         actions.append(...stepDrivers(step));
         for(const [text,href] of step.links||[])actions.append(link(text,href,'btn'));
         actions.append(link('詳情','#'+step.hash,'btn'));
-        const done=el('button','btn',steps[at+1]?'完成，看下一站':'完成');done.type='button';done.addEventListener('click',()=>{checks[step.key]=true;saveChecks();renderNow(box);});actions.append(done);
+        if(steps[at+1]){const next=el('button','btn','看下一段');next.type='button';next.addEventListener('click',()=>{nowShift++;renderNow(box);});actions.append(next);}
       } else box.append(el('h3','now-title','今天的行程走完了'),el('p','','辛苦了，回住宿休息吧。'));
       if(todayDay.alerts?.length){const note=el('p','note');note.append(el('strong','','今天注意：'+todayDay.alertTitle+'。'),document.createTextNode(todayDay.alerts[0]));box.append(note);}
       if(todayDay.sun)box.append(el('p','sub',todayDay.sun));
@@ -639,7 +654,8 @@
         else actions.append(link('導航回住宿 ↗',dirUrl(sleep),'btn'));
         if(!step&&sleep.addressTh)actions.append(driverButton(stayTarget(sleep),sleep.island?'給雙條車司機看':'給司機看'));
       }
-      if(at>0){const back=el('button','btn','回上一站');back.type='button';back.addEventListener('click',()=>{checks[steps[at-1].key]=false;saveChecks();renderNow(box);});actions.append(back);}
+      if(at>0){const back=el('button','btn','看上一段');back.type='button';back.addEventListener('click',()=>{nowShift--;renderNow(box);});actions.append(back);}
+      if(nowShift){const reset=el('button','btn','回到現在');reset.type='button';reset.addEventListener('click',()=>{nowShift=0;renderNow(box);});actions.append(reset);}
       actions.append(link('今天全部行程','#plan/'+todayDay.id,'btn'));
     } else if(diff===0){
       box.append(el('p','kicker','今天・出發日'),el('h3','now-title','今晚出發'));
@@ -663,6 +679,8 @@
   // A page left open on a phone can outlive the day: start over when the date in Bangkok has changed.
   function rollover(){if(!nowParam&&!document.hidden&&!sheet.open&&bangkokToday()!==today)location.reload();}
   document.addEventListener('visibilitychange',rollover);addEventListener('pageshow',rollover);
+  // Coming back to the page later in the day: the "now" card catches up with the clock.
+  document.addEventListener('visibilitychange',()=>{const now=$('home-now');if(now&&todayDay&&!document.hidden&&!sheet.open){nowShift=0;renderNow(now);}});
 
   // ---- routing ----
   const tabs=$('tabs');
@@ -698,7 +716,9 @@
   }
   function heroState(){
     const hero=document.querySelector('.hero'),home=currentView==='home'&&hero;
-    document.body.classList.toggle('at-hero',Boolean(home&&scrollY<hero.offsetHeight-90));
+    // The clock bar and the first card sit over the bottom of the picture: the header turns solid when the bar reaches it.
+    const bar=home&&(hero.querySelector('.hero-time')||hero.nextElementSibling),limit=bar?Math.min(hero.offsetHeight-90,bar.getBoundingClientRect().top+scrollY-$('tabs').closest('header').offsetHeight):0;
+    document.body.classList.toggle('at-hero',Boolean(home&&scrollY<limit));
     // Stop the hero's sky animations once it is out of sight (saves battery on phones).
     document.body.classList.toggle('hero-off',Boolean(hero&&(!home||scrollY>hero.offsetHeight)));
     if(home&&!reducedMotion)hero.style.setProperty('--p',Math.min(1,scrollY/hero.offsetHeight).toFixed(3));

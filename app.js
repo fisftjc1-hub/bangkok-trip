@@ -30,15 +30,6 @@ window.TripMapInit = () => {
   let selectedArea = null;
   let showRoutes = true;
   const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const routeMap = L.map('route-map',{center:[13.74,100.56],zoom:12,scrollWheelZoom:true,minZoom:6,maxZoom:19,zoomSnap:.5,zoomControl:false});
-  if(!useGoogle) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(routeMap);
-  L.control.zoom({position:'bottomright'}).addTo(routeMap);
-  L.control.scale({imperial:false,position:'bottomleft'}).addTo(routeMap);
-  routeMap.createPane('activityAreas'); routeMap.getPane('activityAreas').style.zIndex=250;
-  routeMap.createPane('movementLines'); routeMap.getPane('movementLines').style.zIndex=350;
-  const homeLayers=L.layerGroup().addTo(routeMap), movementLayers=L.layerGroup().addTo(routeMap);
-  const roadLayers=L.layerGroup().addTo(routeMap);
-  let areaPolygons=[];
   const fmt = new Intl.NumberFormat('zh-TW');
   const money = n => 'NT$' + fmt.format(n);
 
@@ -55,42 +46,27 @@ window.TripMapInit = () => {
   const roadCenter = () => selectedPlace ? {type:'place',point:selectedPlace} : selectedHome ? {type:'home',point:selectedHome} : null;
   const roadPairs = () => navigation.plan(roadCenter(),data.homes,visiblePlaces());
   const roadPath = result => result.path || navigation.decodePolyline(result.geometry);
-  function roadResult(pair) {return pair.requiresBoat?{status:'boat'}:!useGoogle&&pair.travelMode==='TRANSIT'?{status:'unavailable'}:roadData?.routes[pair.destination.id] || {status:roadError?'unavailable':'loading'};}
+  function roadResult(pair) {return pair.requiresBoat?{status:'boat'}:roadData?.routes[pair.destination.id] || {status:roadError?'unavailable':'loading'};}
   function drawRoads() {
-    roadLayers.clearLayers();
-    if(useGoogle) {if(googleMap.map) googleMap.drawPaths(roadPairs(),roadResult,showRoutes,activeRoad);return;}
-    if(!showRoutes) return;
-    for(const pair of roadPairs()) {
-      const result=roadResult(pair);if(result.status!=='ready') continue;
-      const path=roadPath(result);
-      const selected=activeRoad===pair.id,dim=activeRoad && !selected;
-      L.polyline(path,{pane:'movementLines',color:'#fff',weight:selected?8:6,opacity:dim?.25:.7,interactive:false}).addTo(roadLayers);
-      const line=L.polyline(path,{pane:'movementLines',color:pair.color,weight:selected?5:3.5,opacity:dim?.2:.8,className:'road-route'+(selected?' active-road':'')});
-      const tooltip=el('div','road-tooltip');tooltip.append(el('strong','',pair.origin.short || pair.origin.name),el('span','',' → '+pair.name+' · '+(result.distanceMeters/1000).toFixed(1)+' km'));
-      line.bindTooltip(tooltip,{sticky:true}).on('click',()=>selectRoad(pair.id)).addTo(roadLayers);
-      if(selected) line.bringToFront();
-    }
+    if(googleMap?.map) googleMap.drawPaths(roadPairs(),roadResult,showRoutes,activeRoad);
   }
   function selectRoad(id) {
     activeRoad=id;renderNavigation();drawRoads();
     const pair=roadPairs().find(p=>p.id===id),result=pair && roadResult(pair);
-    if(result?.status==='ready') {
-      if(useGoogle) googleMap.fit(roadPath(result));
-      else routeMap.flyToBounds(L.latLngBounds(roadPath(result)),{padding:[40,40],maxZoom:15,animate:!reducedMotion,duration:.6});
-    }
+    if(result?.status==='ready') googleMap?.fit(roadPath(result));
     scrollToMap();
   }
   function renderNavigation() {
     navigationPanel.replaceChildren();
     const center=roadCenter();navigationPanel.hidden=!center;
     const pairs=roadPairs();
-    routeSettings.hidden=navigationPanel.hidden||!useGoogle||!pairs.some(pair=>!pair.requiresBoat&&pair.travelMode==='TRANSIT');
+    routeSettings.hidden=navigationPanel.hidden||!pairs.some(pair=>!pair.requiresBoat&&pair.travelMode==='TRANSIT');
     if(!center) return;
     const heading=el('div','navigation-heading');
     const modes=new Set(pairs.filter(pair=>!pair.requiresBoat).map(pair=>pair.travelMode));
     const modeLabel=modes.size>1?'大眾交通／開車':modes.has('TRANSIT')?'大眾交通':modes.has('DRIVING')?'開車':'船班接駁';
     heading.append(el('h2','',center.type==='home'?center.point.short+' → 景點':center.point.name+' → 住宿'),el('span','',modeLabel));
-    const meta=el('p','navigation-meta',(useGoogle?'Google Maps':'OSRM / OpenStreetMap・2026/10/12')+'');
+    const meta=el('p','navigation-meta','Google Maps');
     const grid=el('div','road-grid');
     for(const pair of pairs) {
       const result=roadResult(pair),tile=el('div','road-tile');tile.style.setProperty('--road-color',pair.color);
@@ -130,24 +106,15 @@ window.TripMapInit = () => {
     const center=roadCenter(),generation=++roadGeneration;
     activeRoad=null;roadData=null;roadError=false;renderNavigation();drawRoads();
     if(!center) {googleMap?.cancel();return;}
-    if(useGoogle) {
-      roadData={routes:{}};
-      try {
-        await googleMap.compute(center,roadPairs(),(pair,result)=>{
-          if(generation!==roadGeneration)return;
-          roadData.routes[pair.destination.id]=result;renderNavigation();drawRoads();
-        },{departureTime:departureTime()});
-      } catch(error) {if(generation!==roadGeneration)return;roadError=true;renderNavigation();}
-      if(generation===roadGeneration) updateMap();
-      return;
-    }
+    if(!googleMap) {roadError=true;renderNavigation();return;}
+    roadData={routes:{}};
     try {
-      const result=await navigation.loadRoutes(center);
-      if(generation!==roadGeneration) return;
-      roadData=result;
-    } catch(error) {if(generation!==roadGeneration)return;roadError=true;}
-    renderNavigation();drawRoads();
-    updateMap();
+      await googleMap.compute(center,roadPairs(),(pair,result)=>{
+        if(generation!==roadGeneration)return;
+        roadData.routes[pair.destination.id]=result;renderNavigation();drawRoads();
+      },{departureTime:departureTime()});
+    } catch(error) {if(generation!==roadGeneration)return;roadError=true;renderNavigation();}
+    if(generation===roadGeneration) updateMap();
   }
   function focusPlace(place) {
     selectedPlace=place;selectedHome=null;selectedArea=null;
@@ -185,51 +152,6 @@ window.TripMapInit = () => {
     renderRoute(); updateMap(false,null,area);
     scrollToMap();
   }
-  function updateAreaLabels() {
-    const occupied=[];
-    const size=routeMap.getSize();
-    for(const {area,polygon} of [...areaPolygons].sort((a,b)=>Number(b.area.id===selectedArea)-Number(a.area.id===selectedArea))) {
-      const p=routeMap.latLngToContainerPoint(polygon.getBounds().getCenter());
-      const width=[...area.name].reduce((sum,c)=>sum+(c.charCodeAt(0)>255?10:6),14);
-      const label=p.x>0 && p.x<size.x && p.y>0 && p.y<size.y && !occupied.some(o=>Math.abs(p.x-o.x)<(width+o.width)/2+8 && Math.abs(p.y-o.y)<24);
-      if(label) occupied.push({x:p.x,y:p.y,width});
-      polygon.unbindTooltip().bindTooltip(area.name,{permanent:label,direction:'center',className:'area-tooltip'});
-    }
-  }
-  routeMap.on('moveend zoomend',updateAreaLabels);
-  function drawMovement() {
-    homeLayers.clearLayers(); movementLayers.clearLayers(); areaPolygons=[];
-    for (const home of data.homes) {
-      const selected=selectedHome?.id===home.id;
-      const badge=el('span','home-pin'+(selected?' selected':''),home.letter);
-      const marker=L.marker([home.lat,home.lng],{icon:L.divIcon({className:'home-icon',html:badge,iconSize:selected?[36,36]:[28,28],iconAnchor:selected?[18,18]:[14,14]}),title:home.letter+' '+home.short,zIndexOffset:selected?1100:900});
-      marker.on('click',()=>focusHome(home));
-      marker.bindTooltip(home.short,{permanent:selected,direction:'top',offset:[0,-14],className:'home-tooltip'});
-      marker.addTo(homeLayers);
-    }
-    const drawnPlaces=new Set();
-    for (const area of visibleAreas()) {
-      const selected=selectedArea===area.id;
-      const polygon=L.polygon(area.coordinates.map(([lng,lat])=>[lat,lng]),{pane:'activityAreas',color:area.color,weight:selected?3:1.5,fillColor:area.color,fillOpacity:selected?.24:.12,className:'activity-area'});
-      polygon.on('click',()=>focusArea(area)).addTo(movementLayers);
-      areaPolygons.push({area,polygon});
-    }
-    for (const day of visibleDays()) {
-      const route=day.stops.map(id=>itinerary.places[id]);
-      for (const [index,place] of route.entries()) {
-        if (drawnPlaces.has(place.id)) continue;
-        drawnPlaces.add(place.id);
-        const chosen=selectedPlace?.id===place.id;
-        const badge=el('span','place-pin'+(chosen?' selected-place':''),isOverview()?'':String(index+1)); badge.style.background=day.color;
-        const marker=L.marker([place.lat,place.lng],{icon:L.divIcon({className:'place-icon',html:badge,iconSize:[23,23],iconAnchor:[11.5,11.5]}),title:place.name,zIndexOffset:400});
-        marker.on('click',()=>focusPlace(place));
-        marker.bindTooltip(place.name,{permanent:chosen,interactive:true,direction:'top',offset:[0,-11]}).addTo(movementLayers);
-        marker.getTooltip().on('click',()=>focusPlace(place));
-      }
-    }
-    drawRoads();
-    updateAreaLabels();
-  }
   function updateMap(closeup = false, place = null, area = null) {
     const localSamet=(activeDay==='d12' || area?.scope==='samet') && !selectedPlace;
     const points = localSamet ? [] : selectedHome ? [selectedHome] : [...data.homes];
@@ -243,14 +165,9 @@ window.TripMapInit = () => {
       const result=roadResult(pair);
       if(result.status==='ready') points.push(...roadPath(result).map(([lat,lng])=>({lat,lng})));
     }
-    if(useGoogle) {
+    if(googleMap) {
       const errorPanel=document.getElementById('map-error');errorPanel.hidden=true;
       googleMap.render({homes:data.homes,places:visiblePlaces(),areas:visibleAreas().map(a=>({...a,selected:a.id===selectedArea})),center:roadCenter(),pairs:roadPairs(),resultFor:roadResult,showRoutes,activeRoad,fitPoints:points,closeup:place || closeup&&selectedHome}).catch(error=>{errorPanel.textContent='Google 地圖暫時無法載入';errorPanel.hidden=false;});
-    } else {
-      drawMovement(); routeMap.invalidateSize();
-      const view=place?{...place,zoom:15}:closeup&&selectedHome?{...selectedHome,zoom:15}:null;
-      if (place || closeup && selectedHome) routeMap.flyTo([view.lat,view.lng],view.zoom,{animate:!reducedMotion,duration:.6});
-      else routeMap.flyToBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])),{padding:[35,35],maxZoom:14,animate:!reducedMotion,duration:.65});
     }
     const focusPoint=place||selectedPlace||selectedHome;
     const externalMap=new URL(focusPoint?'https://www.google.com/maps/search/':'https://www.google.com/maps/@');
@@ -273,7 +190,7 @@ window.TripMapInit = () => {
     document.querySelector('.map-key').style.setProperty('--route-color',isOverview()?'#2878b8':visibleDays()[0].color);
     for (const button of dayTabs.querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.dataset.day === id));
     renderRoute(); renderAnalysis(); renderNavigation();
-    if(useGoogle) updateNavigation();updateMap();
+    updateNavigation();updateMap();
   }
   function renderRoute() {
     routeDetails.replaceChildren();
@@ -377,11 +294,10 @@ window.TripMapInit = () => {
   document.getElementById('home-closeup').addEventListener('click',()=>updateMap(true));
   document.getElementById('fit-route').addEventListener('click',()=>{selectedArea=null;activeRoad=null;renderRoute();renderNavigation();updateMap();});
   document.getElementById('toggle-routes').addEventListener('click',event=>{showRoutes=!showRoutes;event.currentTarget.setAttribute('aria-pressed',String(showRoutes));drawRoads();});
-  if(useGoogle) {
-    document.getElementById('route-map').hidden=true;document.getElementById('gmp-map').hidden=false;
-    document.getElementById('map-policies').hidden=false;
-    window.addEventListener('trip-google-auth-failure',()=>{googleMap.cancel();const errorPanel=document.getElementById('map-error');errorPanel.textContent='Google 地圖授權失敗';errorPanel.hidden=false;});
-  }
+  document.getElementById('gmp-map').hidden=false;
+  document.getElementById('map-policies').hidden=false;
+  if(googleMap) window.addEventListener('trip-google-auth-failure',()=>{googleMap.cancel();const errorPanel=document.getElementById('map-error');errorPanel.textContent='Google 地圖授權失敗';errorPanel.hidden=false;});
+  else {const errorPanel=document.getElementById('map-error');errorPanel.textContent='地圖尚未設定 Google Maps';errorPanel.hidden=false;}
   let resizeTimer;
   window.addEventListener('resize',()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>{if(!document.getElementById('view-map').hidden)updateMap();},180); });
   showMap();

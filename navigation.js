@@ -39,14 +39,5 @@
     while(index<encoded.length) {lat+=delta();lng+=delta();path.push([lat/10**precision,lng/10**precision]);}
     return path;
   }
-  const files=new Map();
-  function loadRoutes(center) {
-    if(islandIds.has(center.point.id)) return Promise.resolve({routes:{}});
-    const name=center.type+'-'+center.point.id;
-    if(!files.has(name)) files.set(name,fetch('roads/'+name+'.json?v=20261209').then(response=>{
-      if(!response.ok) throw Error('Routes unavailable');return response.json();
-    }).catch(error=>{files.delete(name);throw error;}));
-    return files.get(name);
-  }
-  window.TripNavigation={uniquePlaces,plan,directions,travelMode,decodePolyline,loadRoutes};
+  window.TripNavigation={uniquePlaces,plan,directions,travelMode,decodePolyline};
 })();

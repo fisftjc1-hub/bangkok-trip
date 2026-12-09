@@ -162,7 +162,7 @@ window.GUIDE = {
       tips: ['有一家租車業者的頁面寫只營業到 17:00；想騎車的話一到就先租。', '戶外沒什麼遮蔭，帶水和防蚊液。', '接著去 Lamaya：約 1–1.5 km，走路 15–20 分鐘或叫車（推估）。'], keywords: '公園 夕陽 Skywalk 單車 Benjakitti Benchakitti'},
     lamaya: {thai: 'โรงแรม Staybridge Suites Bangkok Sukhumvit ชั้น 30 สุขุมวิท ซอย 24', query: 'Lamaya Bangkok', brief: '12/15 18:30–21:00 全團晚餐・有服裝規定，帶護照',
       facts: [['時間', '18:30–21:00（行程表）'], ['位置', 'Staybridge Suites Bangkok Sukhumvit 30 樓，89/8 Soi Sukhumvit 24'], ['表演', '行程表：有火舞秀和 Live Band。場次各網站寫的不一樣（火舞 19:50／20:50／21:50，有的寫只有週五到週日；樂團 19:00 或 20:00 起），以餐廳為準'], ['最近車站', 'BTS Phrom Phong，沿 Soi 24 往南走約 10 分鐘']],
-      tips: ['不能穿短褲、運動褲、海灘服，也不能穿夾腳拖（行程表）。', '入場可能會查證件，記得帶護照；背包不要帶太大的。', '這天從早上出門到晚餐都不回住宿：出門就穿長褲或過膝長裙、有袖上衣和不是夾腳拖的鞋，金佛寺和晚餐都符合。'], keywords: '餐廳 晚餐 服裝 護照 火舞 Rooftop 高空'},
+      tips: ['不能穿短褲、運動褲、海灘裝，也不能穿夾腳拖（行程表）。', '入場可能會查證件，記得帶護照；背包不要帶太大的。', '這天從早上出門到晚餐都不回住宿：出門就穿長褲或過膝長裙、有袖上衣和不是夾腳拖的鞋，金佛寺和晚餐都符合。'], keywords: '餐廳 晚餐 服裝 護照 火舞 Rooftop 高空'},
     emsphere: {thai: 'เอ็มสเฟียร์', query: 'EmSphere Bangkok', brief: '12/15 晚餐後自由逛・BTS Phrom Phong', facts: [['營業', '週日至週四 10:00–22:00；週五、六 10:00–24:00'], ['最近車站', 'BTS Phrom Phong']], keywords: '百貨 購物'},
     emquartier: {thai: 'เอ็มควอเทียร์', query: 'EmQuartier Bangkok', brief: '12/15 晚餐後自由逛・BTS Phrom Phong 直通・到 22:00', facts: [['營業', '10:00–22:00'], ['最近車站', 'BTS Phrom Phong 直通']], keywords: '百貨 購物'},
     airport: {thai: 'สนามบินสุวรรณภูมิ ขาออก', short: '蘇凡納布機場', query: 'Suvarnabhumi Airport Departures', driveOnly: true, brief: '12/16 搭 14:05 的 CI832 回桃園',
@@ -274,7 +274,7 @@ window.GUIDE = {
     {id: 'todo-apps', text: '手機先裝好 Grab、Bolt 並註冊（實用資訊 › 建議先下載的 App 有下載連結）；Google 地圖先下載曼谷和沙美島的離線地圖'},
     {id: 'todo-prep', text: 'eSIM、旅平險、個人藥品、防曬、雨傘'},
     {id: 'todo-clothes', text: '衣服：12/14 早上（臥佛寺、鄭王廟）和 12/15（金佛寺）要遮肩遮膝、穿素一點；12/15 晚餐（Lamaya）不能穿短褲、運動褲、海灘裝、夾腳拖'},
-    {id: 'todo-drinks', until: '2026-12-10', text: '晚上的飲料還沒點的人：回群組看訊息點完（主辦提醒 12/9 當天要點完）'},
+    {id: 'todo-drinks', until: '2026-12-09', text: '晚上的飲料還沒點的人：回群組看訊息點完（主辦提醒 12/9 當天要點完）'},
     {id: 'todo-line', text: '加入泰國行的 Line 群'}
   ],
 

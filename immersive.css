@@ -29,7 +29,7 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .hero-kicker{font-family:var(--display);font-size:13px;font-weight:600;letter-spacing:.5em;text-indent:.5em;opacity:.9;animation:rise .9s .05s both}
 .hero h2{font-family:var(--serif-tc);font-weight:900;font-size:clamp(46px,min(10.6vw,15svh),132px);line-height:1.08;letter-spacing:.04em}
 .hero h2 span{display:inline-block;animation:letter 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*80ms + .15s)}
-.hero-count{align-items:baseline;gap:10px;margin-top:6px;padding:12px 24px;border-radius:999px;background:#ffffff26;border:1px solid #ffffff66;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none;animation:rise .9s .7s both}
+.hero-count{align-items:baseline;gap:10px;margin-top:6px;padding:12px 24px;border-radius:999px;background:#0b10303d;border:1px solid #ffffff66;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none;animation:rise .9s .7s both}
 .hero-count strong{font-family:var(--display);font-weight:800;font-size:40px;letter-spacing:-.01em}
 .hero-count span{font-size:14px}
 .hero-sky{position:absolute;z-index:2;left:0;right:0;bottom:122px;text-align:center;font-size:12px;opacity:calc(.85 - var(--p)*3);letter-spacing:.08em;text-shadow:0 1px 10px #000a;padding:0 16px}
@@ -168,7 +168,8 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .banner h2{font-family:var(--serif-tc);font-weight:900;font-size:40px;line-height:1.2;letter-spacing:.08em;text-shadow:0 2px 20px #0009}
 .banner p{font-size:14px;margin-top:4px;opacity:.94;text-shadow:0 1px 10px #000b}
 .day-head{isolation:isolate;display:grid;align-content:end;min-height:230px;--p:0}
-.day-head::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000000b8,#0000002e 62%,#0000)}
+.day-head .scene{z-index:-2}
+.day-head::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#06182699,#0618265c 60%,#06182638)}
 .day-head::after{color:#ffffff3d;z-index:-1;bottom:auto;top:-18px;right:16px;font-size:150px}
 .day-head h3,.day-head p{text-shadow:0 2px 14px #000a}
 .stay-art{position:relative;isolation:isolate;overflow:hidden;height:150px;margin:-18px -18px 16px;border-radius:17px 17px 0 0;--p:0;background:var(--sky2,#16305c)}
@@ -303,9 +304,14 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .old-tips{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.75;color:#3d564f}
 .driver-note{order:5;text-align:left;background:var(--warn-soft);color:#6b3a12;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.7}
 @media(max-width:640px){
+  /* All five days fit in one row, so none is hidden off the edge. */
+  .day-chips{gap:6px;overflow:visible;margin:0 0 8px}
+  .day-chip{flex:1 1 0;min-width:0;padding:7px 2px 8px;text-align:center;justify-items:center}
+  .day-chip strong{font-size:13px;white-space:nowrap}.day-chip strong i{font-size:11px;font-weight:600;margin-left:3px;opacity:.75}.day-chip strong i::before,.day-chip strong i::after{content:none}
+  .day-chip .chip-name{font-size:0}.day-chip .chip-name::before{content:attr(data-short);font-size:11px}
   /* Less decoration above the fold on phones, so the day's alert and first stop show sooner. */
   .banner{min-height:132px;margin-bottom:14px}.banner h2{font-size:27px}
   .day-head{min-height:172px;margin-bottom:16px}
 }
 /* Phones and tablets: frosted glass over a picture that changes every frame is costly in Safari. */
-@media(hover:none) and (pointer:coarse){.hero-count,.hero-time,.at-hero .search input{-webkit-backdrop-filter:none;backdrop-filter:none}.hero-time{background:#0b103075}.hero-count{background:#ffffff30}}
+@media(hover:none) and (pointer:coarse){.hero-count,.hero-time,.at-hero .search input{-webkit-backdrop-filter:none;backdrop-filter:none}.hero-time{background:#0b103075}.hero-count{background:#0b103057}}
