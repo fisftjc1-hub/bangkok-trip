@@ -1,8 +1,8 @@
 // Offline support: keeps the guide pages readable without a connection.
 // Map tiles, Google Maps and external links still need the network.
-const VERSION = '20261209-guide17';
+const VERSION = '20261209-guide18';
 const CACHE = 'tripnote-' + VERSION;
-const EXTRA = ['favicon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'roads/home-ratchada.json?v=20261209', 'terms.html', 'privacy.html'];
+const EXTRA = ['favicon.svg?v=2', 'manifest.webmanifest?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'apple-touch-icon.png?v=2', 'roads/home-ratchada.json?v=20261209', 'terms.html', 'privacy.html'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

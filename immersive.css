@@ -54,11 +54,8 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 .sc-far .sc-stroke{stroke:var(--sil)}
 .sc-glints{fill:var(--glint);opacity:var(--glint-o,.5);transform:translateX(var(--glint-x,0px))}
 .sc-reflect{opacity:.55}.sc-r-far{fill:var(--sil);opacity:var(--far)}.sc-r-win{fill:#ffd98a;opacity:var(--lights)}.sc-r-mid{fill:var(--sil)}.sc-r-near{fill:var(--near)}
-.sc-lanterns{opacity:var(--lanterns,0);fill:#ffb44a}
-.sc-lanterns g g{animation:lantern 36s linear infinite}
-@keyframes lantern{0%{transform:translate(0,0);opacity:0}8%{opacity:1}70%{opacity:.9}100%{transform:translate(70px,-620px);opacity:0}}
-.sc-meteor{opacity:0;animation:meteor 13s linear infinite}
-@keyframes meteor{0%{transform:translate(1180px,40px);opacity:0}1.5%{opacity:var(--stars)}6%{transform:translate(760px,200px);opacity:0}100%{transform:translate(760px,200px);opacity:0}}
+.sc-meteors path{opacity:0;animation:meteor 12s linear infinite}
+@keyframes meteor{0%{transform:translate(0,0);opacity:0}1.5%{opacity:var(--stars)}6%{transform:translate(-420px,160px);opacity:0}100%{transform:translate(-420px,160px);opacity:0}}
 .sc-glints rect{opacity:.5;animation:glint 3.6s ease-in-out infinite}
 .sc-wave{fill:var(--wave)}
 .sc-wave.w1{opacity:.2;animation:drift1 13s linear infinite}
