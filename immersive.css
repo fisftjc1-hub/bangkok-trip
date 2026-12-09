@@ -37,7 +37,7 @@ body{background:linear-gradient(180deg,#f4f0e6 0,#f5f7f3 520px) no-repeat,var(--
 /* Sky themes (set from Bangkok local time) */
 .sc-sky1{stop-color:var(--sky1)}.sc-sky2{stop-color:var(--sky2)}.sc-sky3{stop-color:var(--sky3)}.sc-sky4{stop-color:var(--sky4)}
 .sc-stars{fill:#fff;opacity:var(--stars);transform:translateX(calc(var(--mx,0)*-3px))}
-.sc-stars circle{animation:twinkle 5s ease-in-out infinite}
+.sc-stars path{animation:twinkle 5s ease-in-out infinite}
 .sc-sunwrap{transform:translate(calc(var(--mx,0)*-5px),calc(var(--p)*90px))}
 .sc-moon{transform:translate(var(--moon-x,0px),var(--moon-y,0px));opacity:var(--moon-o,0)}
 .sc-sun{transform:translate(var(--sun-x,0px),var(--sun-y,0px)) scale(var(--sun-s,1));transform-origin:720px 640px}

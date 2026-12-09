@@ -211,23 +211,42 @@
 
   // ---- living sky: one number (the hour in Bangkok) drives the whole scene ----
   function skyControl(hero,range,out,reset){
-    let live=presetHour===undefined,frame=0,settle=0;
+    let live=presetHour===undefined,frame=0,settle=0,shown=0;
+    const setClock=mins=>{const clock=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');if(out.textContent!==clock)out.textContent=clock;};
     const show=hour=>{
       const h=((hour%24)+24)%24,mins=Math.round(h*60)%1440;
-      window.TripScene.apply(hero,h);range.value=String(mins);
-      out.textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+      shown=h;window.TripScene.apply(hero,h);if(range.value!==String(mins))range.value=String(mins);
+      setClock(mins);
     };
     const stop=()=>{cancelAnimationFrame(frame);frame=0;};
-    function run(from,delta,ms){
-      stop();if(reducedMotion||!delta){show(from+delta);return;}
-      const start=performance.now();
-      const step=now=>{const t=Math.min(1,(now-start)/ms),eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;show(from+delta*eased);frame=t<1?requestAnimationFrame(step):0;};
+    // always: play even when the device asks for less motion (used for "back to now", which the visitor taps themself).
+    function run(from,delta,ms,always){
+      stop();if((reducedMotion&&!always)||!delta){show(from+delta);return;}
+      // The clock starts at the first frame, read from the frame's own timestamp: mixing it with
+      // performance.now() can make a browser treat the animation as already finished and jump to the end.
+      let start;
+      const step=now=>{if(start===undefined)start=now;const t=Math.min(1,Math.max(0,(now-start)/ms)),eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;show(from+delta*eased);frame=t<1?requestAnimationFrame(step):0;};
       frame=requestAnimationFrame(step);
       // If the browser paused animation frames (background tab), still land on the right time.
       clearTimeout(settle);settle=setTimeout(()=>{if(frame){stop();show(from+delta);}},ms+1500);
     }
-    range.addEventListener('input',()=>{clearTimeout(settle);stop();live=false;reset.hidden=false;show(Number(range.value)/60);});
-    reset.addEventListener('click',()=>{const from=Number(range.value)/60;let delta=liveHour()-from;if(delta>12)delta-=24;if(delta<-12)delta+=24;live=true;reset.hidden=true;run(from,delta,1100);});
+    // Dragging: the clock follows the finger at once; the sky glides after it instead of jumping.
+    // A finger moves in steps (a quick swipe covers an hour or more per screen refresh), so the sky
+    // closes a share of the remaining gap on every frame and keeps moving until it has caught up.
+    let drag=0,goal=0,last;
+    const follow=now=>{
+      const gap=goal-shown,dt=last===undefined?16:Math.min(64,Math.max(0,now-last));last=now;
+      if(Math.abs(gap)<1/90){shown=goal;drag=0;}
+      else{shown+=gap*(1-Math.exp(-dt/85));drag=requestAnimationFrame(follow);}
+      window.TripScene.apply(hero,shown);
+    };
+    range.addEventListener('input',()=>{
+      clearTimeout(settle);stop();live=false;reset.hidden=false;
+      const mins=Number(range.value);goal=mins/60;setClock(mins);
+      if(reducedMotion){shown=goal;window.TripScene.apply(hero,shown);return;}
+      if(!drag){last=undefined;drag=requestAnimationFrame(follow);}
+    });
+    reset.addEventListener('click',()=>{cancelAnimationFrame(drag);drag=0;const from=Number(range.value)/60;let delta=liveHour()-from;if(delta>12)delta-=24;if(delta<-12)delta+=24;live=true;reset.hidden=true;run(from,delta,1100,true);});
     // Opening time-lapse: from take-off (22:30) forward to the current time in Bangkok.
     const target=live?liveHour():presetHour,span=((target-22.5)%24+24)%24;
     if(reducedMotion)show(target);

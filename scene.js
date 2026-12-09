@@ -23,8 +23,17 @@
   // opts.lite: lighter version for banners; opts.box / opts.align: crop to a part of the scene.
   function build(opts = {}) {
     let stars = '', windows = '', glints = '', lanterns = '';
-    for (let i = 0; i < (opts.lite ? 50 : 110); i++) stars += '<circle cx="' + Math.round(rand() * 1440) + '" cy="' + Math.round(rand() * 560 - 40) + '" r="' + (0.6 + rand() * 1.5).toFixed(1) + '" style="animation-delay:-' + (rand() * 6).toFixed(1) + 's"/>';
-    for (const [x, w, h] of towers) for (let i = 0; i < Math.round(h * w / 260); i++) windows += '<rect x="' + (x + 3 + Math.round(rand() * (w - 8))) + '" y="' + (HORIZON - h + 6 + Math.round(rand() * (h - 14))) + '" width="3" height="4"/>';
+    // Stars and windows are merged into a few paths: hundreds of separate elements made every
+    // colour change (dragging the time slider, scrolling) restyle all of them, which stuttered on phones.
+    const starSets = ['', '', '', '', '', ''];
+    for (let i = 0; i < (opts.lite ? 50 : 110); i++) {
+      const cx = Math.round(rand() * 1440), cy = Math.round(rand() * 560 - 40), r = Number((0.6 + rand() * 1.5).toFixed(1)), set = Math.min(5, Math.floor(rand() * 6));
+      starSets[set] += 'M' + (cx - r).toFixed(1) + ',' + cy + 'a' + r + ',' + r + ' 0 1,0 ' + (2 * r).toFixed(1) + ',0a' + r + ',' + r + ' 0 1,0 -' + (2 * r).toFixed(1) + ',0';
+    }
+    // Each set twinkles on its own beat.
+    starSets.forEach((d, i) => { if (d) stars += '<path d="' + d + '" style="animation-delay:-' + (i + .4).toFixed(1) + 's"/>'; });
+    for (const [x, w, h] of towers) for (let i = 0; i < Math.round(h * w / 260); i++) windows += 'M' + (x + 3 + Math.round(rand() * (w - 8))) + ',' + (HORIZON - h + 6 + Math.round(rand() * (h - 14))) + 'h3v4h-3z';
+    windows = '<path d="' + windows + '"/>';
     for (let i = 0; i < 12; i++) { const w = 26 + rand() * 90 + i * 9; glints += '<rect x="' + (720 - w / 2).toFixed(0) + '" y="' + (HORIZON + 10 + i * 19) + '" width="' + w.toFixed(0) + '" height="' + (2 + i * 0.5).toFixed(1) + '" rx="2" style="animation-delay:-' + (rand() * 4).toFixed(1) + 's"/>'; }
     for (let i = 0; i < (opts.lite ? 9 : 16); i++) { const s = (0.55 + rand() * 0.9).toFixed(2); lanterns += '<g transform="translate(' + Math.round(470 + rand() * 700) + ',' + (HORIZON - 20) + ') scale(' + s + ')"><g style="animation-duration:' + (26 + rand() * 26).toFixed(0) + 's;animation-delay:-' + (rand() * 50).toFixed(1) + 's"><circle r="13" fill="url(#sc-lamp)"/><path d="M-4,-6Q0,-9 4,-6L3.2,5H-3.2Z"/></g></g>'; }
     const city = towers.map(([x, w, h]) => '<rect x="' + x + '" y="' + (HORIZON - h) + '" width="' + w + '" height="' + (h + 2) + '"/>').join('') +
@@ -101,7 +110,8 @@
     const day = s >= 0 && s <= 1;
     style.setProperty('--glint-x', (day ? sx : mx).toFixed(1) + 'px');
     style.setProperty('--glint-o', (day ? .3 + .6 * (1 - arc) : .45 * moonO).toFixed(3));
-    node.dataset.sky = h < 5 || h >= 18.7 ? 'night' : h < 7 ? 'dawn' : h < 16.4 ? 'day' : 'sunset';
+    const sky = h < 5 || h >= 18.7 ? 'night' : h < 7 ? 'dawn' : h < 16.4 ? 'day' : 'sunset';
+    if (node.dataset.sky !== sky) node.dataset.sky = sky;
   }
 
   window.TripScene = {
