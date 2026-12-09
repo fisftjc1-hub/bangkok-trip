@@ -355,7 +355,7 @@
   function briefing(){
     const data=guide.briefing;if(!data)return null;
     const box=el('article','card brief');box.id='home-briefing';
-    box.append(el('p','kicker',data.source),el('h3','','行前通知重點'));
+    box.append(el('p','kicker',data.source),el('h3','','行前重點'));
     const items=[...data.head,...guide.days.filter(day=>day.alerts?.length).map(day=>({when:shortDate(day.date)+'（'+weekday(day.date)+'）',title:day.alertTitle,lines:day.alerts,href:'#plan/'+day.id})),...data.tail];
     // One line per item; tap to read it. Keeps the overview short on a phone.
     const list=el('div','brief-list'),rows=[];
@@ -370,12 +370,12 @@
     const all=el('button','brief-all','全部展開');all.type='button';
     all.addEventListener('click',()=>{const open=rows.some(row=>!row.open);for(const row of rows)row.open=open;all.textContent=open?'全部收合':'全部展開';});
     box.append(all,list);
-    register({title:'行前通知重點',text:items.map(item=>item.when+' '+item.title+' '+item.lines.join(' ')).join(' '),where:'總覽',hash:'home/briefing'});
+    register({title:'行前重點',text:items.map(item=>item.when+' '+item.title+' '+item.lines.join(' ')).join(' '),where:'總覽',hash:'home/briefing'});
     return box;
   }
   function alertBox(day){
     const box=el('div','alert');
-    box.append(el('p','alert-head',(guide.briefing?.source||'注意')+'｜'+day.alertTitle));
+    box.append(el('p','alert-head','注意｜'+day.alertTitle));
     const ul=el('ul');for(const text of day.alerts)ul.append(el('li','',text));box.append(ul);
     if(day.context)box.append(el('p','alert-context',day.context));
     return box;
@@ -551,7 +551,7 @@
     const chips=el('div','chips');
     for(const n of [20,100,300,500,1000,5000]){const chip=el('button','chip',String(n));chip.type='button';chip.addEventListener('click',()=>{thb.value=String(n);fromThb();});chips.append(chip);}
     const top=el('div','convert-grid'),bottom=el('div','convert-grid');top.append(thbWrap,twdWrap);bottom.append(peopleWrap,rateWrap);
-    box.append(top,chips,bottom,out,el('p','sub','預設匯率是 2026 年 12 月初的中價，實際以換匯或刷卡當下為準。改過的匯率只存在這支裝置。'));
+    box.append(top,chips,bottom,out,el('p','sub','預設匯率是 12 月初的中價，可以自己改；改過的只存在這支裝置。'));
     return box;
   }
 
@@ -621,7 +621,7 @@
       box.append(el('p','kicker','現在・'+shortDate(todayDay.date)+'（'+weekday(todayDay.date)+'）Day '+dayNo(todayDay)+'｜'+todayDay.title));
       box.append(el('h3','now-title',todayDay.alertTitle||todayDay.title));
       if(todayDay.alerts?.length){const ul=el('ul');for(const text of todayDay.alerts)ul.append(el('li','',text));box.append(ul);}
-      box.append(el('p','note','今天幾點集合、去哪裡，以主辦在群組發的行程表為準。'));
+      box.append(el('p','note','集合時間和地點看群組。'));
       if(todayDay.sun)box.append(el('p','sub',todayDay.sun));
       const ids=[...new Set([...todayDay.steps.filter(step=>step.keep).flatMap(step=>[step.place,...(step.driver||[])]),todayDay.sleep].filter(Boolean))];
       for(const t of ids.map(targetById).filter(Boolean))actions.append(driverButton(t,'給司機看：'+t.short));
@@ -660,13 +660,13 @@
     } else if(diff===0){
       box.append(el('p','kicker','今天・出發日'),el('h3','now-title','今晚出發'));
       box.append(facts([['班機','CI837　22:30 桃園第一航廈起飛'],['到機場','直接約在登機門；報到、掛行李、安檢的時間自己抓'],['出門前','護照、TDAC 確認信、每人至少 2 萬泰銖或等值外幣現金'],['抵達','12/12 01:35 曼谷（當地時間，比台灣慢 1 小時），03:00 搭包車到 Ban Phe 碼頭']]));
-      actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行前通知','#home/briefing','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
+      actions.append(link('班機動態 ↗','https://www.flightaware.com/live/flight/CAL837','btn primary'),link('行前重點','#home/briefing','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else if(diff>0){
       const left=todoItems.filter(item=>!checks[item.id]).length,wait=dayNumber(guide.trip.tdacOpen)-dayNumber(today);
       box.append(el('p','kicker','出發前'),el('h3','now-title','出發前準備'));
       box.append(facts([['班機','12/11（五）22:30 CI837，桃園第一航廈；直接約在登機門'],['TDAC',wait>0?'12/9 起才能填（還有 '+wait+' 天）':'現在可以填了，填完把確認信截圖存起來'],['現金','每人至少 2 萬泰銖或等值外幣'],['出發前檢查',left?'還有 '+left+' 項沒勾':'全部勾完了']]));
       if(wait<=0)actions.append(link('填 TDAC ↗','https://tdac.immigration.go.th/arrival-card/#/home','btn primary'));
-      actions.append(link('行前通知','#home/briefing','btn'),link('出發前檢查','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
+      actions.append(link('行前重點','#home/briefing','btn'),link('出發前檢查','#home/todo','btn'),link('行李清單','#info/packing','btn'),link('落地流程','#info/arrive','btn'));
     } else {box.hidden=true;return;}
     box.append(actions);
   }
@@ -767,7 +767,7 @@
   // ---- footer ----
   const footer=$('site-footer');
   {const strip=el('div','foot-scene');art(strip,'0 470 1440 250',21.6);const words=el('p');words.append(el('strong','','旅途愉快'),el('span','','Bon voyage・เที่ยวให้สนุก'));strip.append(words);footer.append(strip);}
-  footer.append(el('p','',guide.disclaimer),el('p','','資料整理：'+guide.updated.replaceAll('-','/')));
+  footer.append(el('p','',guide.disclaimer+'資料整理：'+guide.updated.replaceAll('-','/')));
   const policies=el('p');policies.append(link('使用條款','terms.html'),link('隱私權','privacy.html'));footer.append(policies);
 
   renderHome();renderPlan();renderStay();

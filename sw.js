@@ -1,6 +1,6 @@
 // Offline support: keeps the guide pages readable without a connection.
 // Google Maps and external links still need the network.
-const VERSION = '20261209-guide20';
+const VERSION = '20261209-guide21';
 const CACHE = 'tripnote-' + VERSION;
 const EXTRA = ['favicon.svg?v=2', 'manifest.webmanifest?v=2', 'icon-192.png?v=2', 'icon-512.png?v=2', 'apple-touch-icon.png?v=2', 'terms.html', 'privacy.html'];
 
